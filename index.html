@@ -6,10 +6,13 @@
     <title>MONOCHROME BOND: Pelindung & Lentera Adik</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Classic Print Serif, Crisp Manga Sans & Monospace -->
+    <!-- Google Fonts: Manga Type System
+         - Dela Gothic One      : judul/heading ala sampul manga
+         - Shippori Mincho      : dialog VN & narasi (mincho cetak manga)
+         - Zen Kaku Gothic New  : UI, tombol, HUD & angka status -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -18,10 +21,10 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['Cinzel', 'serif'],
-                        serif: ['Crimson Pro', 'serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        display: ['"Dela Gothic One"', '"Zen Kaku Gothic New"', 'sans-serif'],
+                        serif: ['"Shippori Mincho"', 'Georgia', 'serif'],
+                        sans: ['"Zen Kaku Gothic New"', 'system-ui', 'sans-serif'],
+                        mono: ['"Zen Kaku Gothic New"', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         paper: {
@@ -62,7 +65,9 @@
         body {
             background-color: var(--paper-warm);
             color: var(--sumi-ink);
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
             overflow-x: hidden;
             user-select: none;
             /* Subtle Manga Paper Grain & Halftone Screentone Background */
@@ -244,6 +249,73 @@
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: var(--paper-warm); border-left: 1px solid var(--sumi-ink); }
         ::-webkit-scrollbar-thumb { background: var(--sumi-ink); }
+
+        /* ==============================================================
+           TYPOGRAPHY & LAYOUT POLISH (Manga Type System)
+           ============================================================== */
+        /* Display font (Dela Gothic One) hanya punya 1 ketebalan:
+           matikan faux-bold agar huruf tetap tajam seperti judul manga */
+        .font-display {
+            font-synthesis: none;
+            font-weight: 400 !important;
+            line-height: 1.25;
+        }
+        .font-display.tracking-widest { letter-spacing: 0.08em; }
+        .font-display.tracking-wider  { letter-spacing: 0.05em; }
+
+        /* Judul seksi kecil di dalam panel: gothic tebal (Dela terlalu lebar untuk kolom sempit) */
+        .manga-panel h2.font-display,
+        .manga-panel h3.font-display,
+        h4.font-display {
+            font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+            font-weight: 900 !important;
+            letter-spacing: 0.06em;
+            font-size: 0.875rem;
+        }
+        /* Badge di kanan judul panel tidak boleh patah baris */
+        .manga-panel .border-b-2 > span,
+        .manga-panel .border-b-2 > button { white-space: nowrap; flex-shrink: 0; }
+        .manga-panel .border-b-2 { gap: 0.5rem; }
+
+        body { font-weight: 500; }
+
+        /* Modal: tombol tutup tidak patah, dan semua modal bisa di-scroll di layar pendek */
+        [onclick^="closeModal"] { white-space: nowrap; flex-shrink: 0; }
+        [id^="modal"] > div { max-height: 92vh; overflow-y: auto; }
+
+        /* Dialog & narasi: mincho lebih lega untuk dibaca */
+        .font-serif { line-height: 1.75; letter-spacing: 0.01em; }
+        .font-serif.leading-snug { line-height: 1.55; }
+
+        /* HUD / label status: angka rata (tabular) agar HP/MP tidak "goyang" */
+        .font-mono {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.03em;
+        }
+
+        /* Ukuran minimum teks agar tetap terbaca di layar kecil */
+        body .text-\[10px\] { font-size: 11px; line-height: 1.35; }
+        body .text-\[11px\] { font-size: 12px; line-height: 1.45; }
+
+        /* Tag kecil di dalam tombol tidak boleh patah 2 baris */
+        .manga-btn .border-current,
+        .manga-btn-invert .border-current { white-space: nowrap; flex-shrink: 0; }
+        .manga-btn > .flex.justify-between,
+        .manga-btn .flex.items-center.justify-between { gap: 0.4rem; }
+
+        /* Status bar header: geser horizontal di HP, tidak menumpuk */
+        @media (max-width: 639px) {
+            #headerStatusBar {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding-bottom: 4px;
+                margin-right: -0.75rem;
+                padding-right: 0.75rem;
+            }
+            #headerStatusBar::-webkit-scrollbar { display: none; }
+            #headerStatusBar > * { flex-shrink: 0; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -260,24 +332,24 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-display font-black text-sm sm:text-lg tracking-wider text-paper-ink uppercase">
+                        <h1 class="font-display font-black text-base sm:text-xl tracking-wider text-paper-ink uppercase leading-none">
                             MONOCHROME BOND
                         </h1>
-                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 bg-paper-ink text-paper-light uppercase">
+                        <span class="hidden sm:inline-block text-[10px] font-mono font-bold px-2 py-0.5 bg-paper-ink text-paper-light uppercase whitespace-nowrap">
                             Vol. 2 • Director's Cut
                         </span>
-                        <span id="badgeWorldClear" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 border border-paper-ink bg-paper-warm text-paper-ink">
+                        <span id="badgeWorldClear" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 border border-paper-ink bg-paper-warm text-paper-ink whitespace-nowrap">
                             ★ TAMAT / FAJAR PUTIH
                         </span>
                     </div>
-                    <p class="text-[11px] font-serif italic text-paper-tone3 hidden sm:block">
+                    <p class="text-[11px] font-serif italic text-paper-tone3 hidden sm:block mt-0.5">
                         Kisah Pelindung Garis Depan (Raka) &amp; Lentera Support System (Sora)
                     </p>
                 </div>
             </div>
 
             <!-- Status Badges: Hari, 4 Waktu, Cuaca Dinamis, Level Ikatan, Material, Koin, Utility -->
-            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <div id="headerStatusBar" class="w-full sm:w-auto flex flex-wrap items-center gap-2 text-xs font-mono">
                 <!-- Day, 4-Phase Time & Weather -->
                 <div class="px-2.5 py-1 bg-paper-warm border-2 border-paper-ink flex items-center gap-1.5 shadow-[2px_2px_0_#141311]">
                     <i id="uiTimeIcon" class="fa-regular fa-sun"></i>
@@ -416,7 +488,7 @@
                     </button>
 
                     <!-- 6. Berangkat Ekspedisi Dungeon -->
-                    <button onclick="openDungeonSelectModal()" class="manga-btn-invert w-full p-2.5 mt-0.5 flex items-center justify-center gap-2 font-display font-extrabold text-xs sm:text-sm tracking-widest uppercase">
+                    <button onclick="openDungeonSelectModal()" class="manga-btn-invert w-full py-3 px-2.5 mt-0.5 flex items-center justify-center gap-2 font-display font-extrabold text-xs sm:text-[13px] tracking-wide uppercase whitespace-nowrap">
                         <i class="fa-solid fa-dungeon"></i> BERANGKAT EKSPEDISI KELABU
                     </button>
                 </div>
@@ -507,12 +579,12 @@
             </div>
 
             <!-- RIGHT/CENTER COLUMN (8 Cols): MANGA COTTAGE ROOM + LARGE SORA SPRITE + VN DIALOGUE -->
-            <div class="lg:col-span-8 manga-panel flex flex-col justify-between relative overflow-hidden min-h-[520px]">
+            <div class="order-first lg:order-none lg:col-span-8 manga-panel flex flex-col justify-between relative overflow-hidden min-h-[460px] lg:min-h-[560px]">
 
                 <!-- TOP MANGA PANEL CAPTION BAR -->
                 <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-paper-light/95 border-b-2 border-paper-ink px-4 py-2">
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 bg-paper-ink text-paper-light font-mono font-bold text-[11px] uppercase">
+                        <span class="px-2 py-0.5 bg-paper-ink text-paper-light font-mono font-bold text-[11px] uppercase whitespace-nowrap shrink-0">
                             PONDOK Lv.<span id="uiCottageLv">1</span>
                         </span>
                         <span id="roomAtmosphereText" class="text-xs font-serif italic text-paper-tone3">
@@ -900,7 +972,7 @@
                     <!-- Expression Quick-Preview Tabs -->
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 bg-paper-ink text-paper-light font-display font-bold text-xs tracking-wider uppercase">
+                            <span class="px-3 py-1 bg-paper-ink text-paper-light font-display font-bold text-xs sm:text-sm tracking-wider uppercase shadow-[2px_2px_0_#8C887E]">
                                 SORA (ADIK PEREMPUANMU)
                             </span>
                             <span class="text-[11px] font-mono text-paper-tone3 hidden sm:inline">
@@ -909,7 +981,7 @@
                         </div>
 
                         <!-- Expression Selector Buttons -->
-                        <div class="flex items-center gap-1 text-[10px] font-mono">
+                        <div class="flex flex-wrap items-center gap-1 text-[10px] font-mono font-bold">
                             <button onclick="setSoraExpression('smile', 'Senyum Hangat')" class="px-1.5 py-0.5 border border-paper-ink hover:bg-paper-ink hover:text-paper-light transition">Senyum</button>
                             <button onclick="setSoraExpression('cheer', 'Semangat!')" class="px-1.5 py-0.5 border border-paper-ink hover:bg-paper-ink hover:text-paper-light transition">Semangat</button>
                             <button onclick="setSoraExpression('worried', 'Khawatir')" class="px-1.5 py-0.5 border border-paper-ink hover:bg-paper-ink hover:text-paper-light transition">Cemas</button>
@@ -919,8 +991,8 @@
                     </div>
 
                     <!-- VN Text Container -->
-                    <div onclick="completeTypewriter()" class="cursor-pointer bg-paper-warm border-2 border-paper-ink p-3 min-h-[74px] flex items-center justify-between gap-3">
-                        <p id="vnDialogueText" class="font-serif text-sm sm:text-base text-paper-ink leading-relaxed flex-1">
+                    <div onclick="completeTypewriter()" class="cursor-pointer bg-paper-warm border-2 border-paper-ink px-4 py-3 min-h-[92px] flex items-center justify-between gap-3">
+                        <p id="vnDialogueText" class="font-serif font-medium text-[15px] sm:text-lg text-paper-ink leading-relaxed flex-1">
                             "Selamat datang pulang, Kak Raka! Dunia di luar memang masih tertutup kabut hitam-putih, tapi selama Kakak pulang dengan selamat, pondok kita akan selalu hangat."
                         </p>
                         <span class="font-mono text-xs font-bold animate-bounce self-end shrink-0">▼</span>
@@ -1041,7 +1113,7 @@
                     <!-- BOTTOM BATTLE NARRATION LOG RIBBON -->
                     <div class="relative z-20 bg-paper-light border-2 border-paper-ink px-3 py-2 shadow-[3px_3px_0_#141311] flex items-center gap-2 font-mono text-xs">
                         <span class="px-1.5 py-0.5 bg-paper-ink text-paper-light font-bold text-[10px]">LOG</span>
-                        <span id="combatLogText" class="font-semibold truncate">
+                        <span id="combatLogText" class="font-semibold leading-snug line-clamp-2">
                             Pertarungan dimulai! Pilih 1 Aksi Support Sora dan 1 Aksi Tempur Raka.
                         </span>
                     </div>
@@ -1161,7 +1233,7 @@
                         <div class="w-full h-3 bg-paper-light border-2 border-paper-ink p-0.5 mb-2">
                             <div id="barBondGauge" class="h-full bar-fill-cross transition-all duration-300" style="width: 0%"></div>
                         </div>
-                        <button id="btnUltimateBond" onclick="executeUltimateBond()" disabled class="manga-btn w-full py-1.5 px-2 font-display font-black text-xs tracking-wider uppercase">
+                        <button id="btnUltimateBond" onclick="executeUltimateBond()" disabled class="manga-btn w-full py-2 px-2 font-display font-black text-xs tracking-wide uppercase">
                             ⚡ SINERGI: TEBASAN FAJAR PUTIH (100%)
                         </button>
                     </div>
