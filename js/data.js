@@ -3,7 +3,7 @@
    ============================================================== */
 const SAVE_KEY = 'MONOCHROME_BOND_MANGA_SAVE_V3';
 const LEGACY_SAVE_KEYS = ['MONOCHROME_BOND_MANGA_SAVE_V2', 'MONOCHROME_BOND_MANGA_SAVE_V1'];
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 const WEATHER_TYPES = [
     { id: 'clear', name: '☀️ TEDUH', desc: 'Udara tenang, lentera menyala stabil.', talkMult: 1.0 },
@@ -105,7 +105,25 @@ const defaultState = {
         bread: 1,
         tea: 1
     },
-    stagesCleared: [false, false, false]
+    stagesCleared: [false, false, false],
+    guild: {
+        rp: 0,
+        weeklyCycleDay: 1
+    },
+    npcRelations: {
+        kira: 0,
+        bima: 0,
+        daru: 0,
+        lina: 0,
+        mira: 0
+    },
+    npcTalkedToday: [],
+    libraryStudiedDay: 0,
+    quests: {
+        active: [],     // list of quest IDs
+        progress: {},   // { [questId]: number }
+        claimed: []     // list of claimed quest IDs
+    }
 };
 
 let state = JSON.parse(JSON.stringify(defaultState));

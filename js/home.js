@@ -103,6 +103,7 @@ function craftCharm(charmId) {
     state.gold -= ch.goldCost;
     state.charmsOwned.push(charmId);
     state.equippedCharm = charmId;
+    if (typeof recordQuestProgress === 'function') recordQuestProgress('craft_item', null, 1);
     setSoraExpression('cheer', 'Merajut Jimat');
     playTypewriter(`"Jimat ${ch.name} selesai kurajut untuk Kak Raka! Bawalah selalu di saku zirah Kakak ya!"`, 'vnDialogueText');
     addBondExp(25);
@@ -130,6 +131,7 @@ function craftDecor(decorId) {
     state.materials -= dc.matCost;
     state.gold -= dc.goldCost;
     state.decorOwned.push(decorId);
+    if (typeof recordQuestProgress === 'function') recordQuestProgress('craft_item', null, 1);
 
     if (decorId === 'rug') {
         state.raka.maxHp += 15;
@@ -203,6 +205,7 @@ function finishDeepTalk(bondGain) {
     setSoraExpression('touched', 'Hati Hangat');
     playTypewriter("\"Terima kasih sudah selalu mau berbagi cerita denganku ya, Kak Raka! Sekarang hati kita berdua jauh lebih tenang.\"", 'vnDialogueText');
     advanceTime();
+    if (typeof recordQuestProgress === 'function') recordQuestProgress('deep_talk', null, 1);
     addBondExp(bondGain);
 }
 
@@ -246,6 +249,7 @@ function cookItem(itemId) {
     playSfx('heal');
     state.gold -= item.cost;
     state.inventory[itemId] = (state.inventory[itemId] || 0) + 1;
+    if (typeof recordQuestProgress === 'function') recordQuestProgress('cook_item', null, 1);
 
     if (itemId === 'soup') {
         state.raka.maxHp += 5;
@@ -367,8 +371,10 @@ function buyUpgrade(type, cost) {
     }
     setSoraExpression('focus', 'Riset Selesai');
     playTypewriter("\"Perlengkapan kita sudah semakin tangguh, Kak Raka! Aku juga sudah mencatat mantra pendukung baru di Grimoire-ku.\"", 'vnDialogueText');
+    if (typeof recordQuestProgress === 'function') recordQuestProgress('upgrade_gear', null, 1);
     renderUpgrades();
     updateHomeUI();
+    saveGame();
 }
 
 function restAtHome() {
@@ -376,6 +382,7 @@ function restAtHome() {
     state.day++;
     state.timeIndex = 0;
     rollDailyWeather();
+    if (typeof refreshQuestsOnNewDay === 'function') refreshQuestsOnNewDay(state.day);
     state.raka.hp = state.raka.maxHp;
     state.raka.mp = state.raka.maxMp;
     state.raka.morale = Math.max(state.decorOwned.includes('flower') ? 110 : 100, state.raka.morale);

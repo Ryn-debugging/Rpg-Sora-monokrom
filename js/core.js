@@ -200,4 +200,8 @@ function updateHomeUI() {
             </div>
         `;
     });
+
+    if (typeof updateGuildHeaderBadge === 'function') {
+        updateGuildHeaderBadge();
+    }
 }

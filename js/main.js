@@ -66,7 +66,19 @@ Object.assign(window, {
     consumeCombatItem,
     retreatToHome,
     openPrologueModal,
-    closeModal
+    closeModal,
+    openWorldMapModal,
+    visitLocation,
+    backToWorldMap,
+    talkToNpc,
+    buyMarketItem,
+    useClinicService,
+    studyAtLibrary,
+    openGuildBoardModal,
+    switchGuildQuestTab,
+    acceptQuest,
+    abandonQuest,
+    claimQuest
 });
 
 window.onload = function () {

@@ -637,6 +637,11 @@ function handleEnemyDefeated() {
     state.gold += goldReward;
     state.materials = (state.materials || 0) + 1;
 
+    if (typeof recordQuestProgress === 'function') {
+        recordQuestProgress('defeat_enemy', null, 1);
+        if (e.isBoss) recordQuestProgress('defeat_boss', null, 1);
+    }
+
     if (combat.waveIndex < 2) {
         setCombatLog(`${e.name} tumbang! Memperoleh +${goldReward} Perak & +1 Serpihan Kabut.`);
         addBondExp(20);
@@ -644,6 +649,9 @@ function handleEnemyDefeated() {
     } else {
         state.stagesCleared[combat.stageId] = true;
         state.materials = (state.materials || 0) + 2;
+        if (typeof recordQuestProgress === 'function') {
+            recordQuestProgress('clear_stage', combat.stageId, 1);
+        }
         const stage = DUNGEON_STAGES[combat.stageId];
         const wasFinalBoss = combat.stageId === 2;
         if (wasFinalBoss) state.worldRestored = true;

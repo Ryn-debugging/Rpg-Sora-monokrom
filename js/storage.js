@@ -27,6 +27,23 @@ const SAVE_MIGRATIONS = {
         if (typeof migrated.materials !== 'number') migrated.materials = defaultState.materials;
         if (!WEATHER_TYPES.some(w => w.id === migrated.weather)) migrated.weather = 'clear';
         return migrated;
+    },
+    // v1 -> v2 (Fase 1: World Map, Guild, NPC Relations, Quest Board)
+    1: (data) => {
+        const migrated = Object.assign({}, data);
+        migrated.saveVersion = 2;
+        if (!migrated.guild || typeof migrated.guild !== 'object') {
+            migrated.guild = { rp: 0, weeklyCycleDay: Math.max(1, Number(migrated.day) || 1) };
+        }
+        if (!migrated.npcRelations || typeof migrated.npcRelations !== 'object') {
+            migrated.npcRelations = { kira: 0, bima: 0, daru: 0, lina: 0, mira: 0 };
+        }
+        if (!Array.isArray(migrated.npcTalkedToday)) migrated.npcTalkedToday = [];
+        if (typeof migrated.libraryStudiedDay !== 'number') migrated.libraryStudiedDay = 0;
+        if (!migrated.quests || typeof migrated.quests !== 'object') {
+            migrated.quests = { active: [], progress: {}, claimed: [] };
+        }
+        return migrated;
     }
 };
 
@@ -111,6 +128,36 @@ function sanitizeState(raw) {
     merged.stagesCleared = Array.from({ length: stageCount }, (_, i) =>
         Array.isArray(src.stagesCleared) ? Boolean(src.stagesCleared[i]) : false
     );
+
+    // Fase 1: Guild, NPC Relations, Quests
+    merged.guild = Object.assign({}, base.guild, src.guild || {});
+    merged.guild.rp = Math.floor(toFiniteNumber(merged.guild.rp, 0, 0));
+    merged.guild.weeklyCycleDay = Math.floor(toFiniteNumber(merged.guild.weeklyCycleDay, merged.day, 1));
+
+    merged.npcRelations = Object.assign({}, base.npcRelations, src.npcRelations || {});
+    Object.keys(base.npcRelations).forEach(id => {
+        merged.npcRelations[id] = Math.floor(toFiniteNumber(merged.npcRelations[id], 0, 0, 100));
+    });
+
+    merged.npcTalkedToday = Array.isArray(src.npcTalkedToday)
+        ? src.npcTalkedToday.filter(id => id in base.npcRelations)
+        : [];
+    merged.libraryStudiedDay = Math.floor(toFiniteNumber(src.libraryStudiedDay, 0, 0));
+
+    const validQuestIds = new Set(typeof QUESTS_DB !== 'undefined' ? QUESTS_DB.map(q => q.id) : []);
+    const srcQ = src.quests && typeof src.quests === 'object' ? src.quests : {};
+    merged.quests = {
+        active: Array.isArray(srcQ.active) ? srcQ.active.filter(id => validQuestIds.has(id)) : [],
+        progress: {},
+        claimed: Array.isArray(srcQ.claimed) ? srcQ.claimed.filter(id => validQuestIds.has(id)) : []
+    };
+    if (srcQ.progress && typeof srcQ.progress === 'object') {
+        Object.keys(srcQ.progress).forEach(qid => {
+            if (validQuestIds.has(qid)) {
+                merged.quests.progress[qid] = Math.floor(toFiniteNumber(srcQ.progress[qid], 0, 0));
+            }
+        });
+    }
 
     return merged;
 }

@@ -67,6 +67,9 @@
                         <span id="badgeWorldClear" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 border border-paper-ink bg-paper-warm text-paper-ink whitespace-nowrap">
                             ★ TAMAT / FAJAR PUTIH
                         </span>
+                        <button onclick="openGuildBoardModal()" id="uiGuildRankBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 border-2 border-paper-ink bg-paper-warm text-paper-ink hover:bg-paper-ink hover:text-paper-light transition whitespace-nowrap" title="Buka Papan Misi Guild">
+                            RANK F
+                        </button>
                     </div>
                     <p class="text-[11px] font-serif italic text-paper-tone3 hidden sm:block mt-0.5">
                         Kisah Pelindung Garis Depan (Raka) &amp; Lentera Support System (Sora)
@@ -213,7 +216,21 @@
                         </div>
                     </button>
 
-                    <!-- 6. Berangkat Ekspedisi Dungeon -->
+                    <!-- 6. Peta Kota & Guild Hall -->
+                    <button onclick="openWorldMapModal()" class="manga-btn w-full text-left p-2 flex items-center gap-2.5 group">
+                        <div class="w-8 h-8 border-2 border-current flex items-center justify-center shrink-0 font-bold text-sm">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-xs uppercase tracking-wide">6. Peta Kota &amp; Guild</span>
+                                <span class="text-[10px] font-mono border border-current px-1">KOTA</span>
+                            </div>
+                            <p class="text-[11px] opacity-80 truncate">Kunjungi Guild, Pasar, Pandai Besi, Klinik &amp; Arsip.</p>
+                        </div>
+                    </button>
+
+                    <!-- 7. Berangkat Ekspedisi Dungeon -->
                     <button onclick="openDungeonSelectModal()" class="manga-btn-invert w-full py-3 px-2.5 mt-0.5 flex items-center justify-center gap-2 font-display font-extrabold text-xs sm:text-[13px] tracking-wide uppercase whitespace-nowrap">
                         <i class="fa-solid fa-dungeon"></i> BERANGKAT EKSPEDISI KELABU
                     </button>
@@ -1259,14 +1276,96 @@
         </div>
     </div>
 
+    <!-- MODAL 9: PETA KOTA & GUILD (FASE 1) -->
+    <div id="modalWorldMap" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-3xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">PETA DESA KABUT PUTIH</span>
+                    <h3 class="font-display font-black text-base sm:text-lg mt-1">Peta Kota &amp; Lokasi NPC</h3>
+                </div>
+                <button onclick="closeModal('modalWorldMap')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+            </div>
+            <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                <span id="worldMapGuildSummary" class="font-bold">RANK F (Pemula) • 0 RP • Misi Aktif: 0</span>
+                <button onclick="closeModal('modalWorldMap'); openGuildBoardModal();" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
+                    <i class="fa-solid fa-scroll mr-1"></i>PAPAN MISI
+                </button>
+            </div>
+            <div id="worldMapGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 10: LOKASI KOTA & INTERAKSI NPC -->
+    <div id="modalLocation" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-2xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span id="locationTag" class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">LOKASI</span>
+                    <h3 id="locationTitle" class="font-display font-black text-base sm:text-lg mt-1">Nama Lokasi</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="backToWorldMap()" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">← PETA</button>
+                    <button onclick="closeModal('modalLocation')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+                </div>
+            </div>
+
+            <div class="bg-paper-warm border-2 border-paper-ink p-3.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                    <span id="locationNpcName" class="font-extrabold uppercase underline">NPC</span>
+                    <span id="locationNpcRel" class="font-bold">Hubungan: 0/100</span>
+                </div>
+                <div class="w-full h-2 bg-paper-light border border-paper-ink p-0.5">
+                    <div id="locationNpcRelBar" class="h-full bar-fill-ink transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <p id="locationNpcDialogue" class="font-serif text-sm sm:text-base leading-relaxed text-paper-ink whitespace-pre-line pt-1"></p>
+            </div>
+
+            <div id="locationActions" class="flex flex-col gap-2"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 11: PAPAN MISI GUILD (RANK F-S) -->
+    <div id="modalGuildBoard" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-3xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">GUILD HALL KABUT PUTIH</span>
+                    <h3 class="font-display font-black text-base sm:text-lg mt-1">Papan Misi &amp; Peringkat Petualang</h3>
+                </div>
+                <button onclick="closeModal('modalGuildBoard')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+            </div>
+
+            <div class="bg-paper-warm border-2 border-paper-ink p-3 space-y-1.5 font-mono text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="guildBoardRankLabel" class="font-extrabold">RANK F — PEMULA</span>
+                    <span id="guildBoardRpLabel" class="font-bold">0 / 60 RP (Menuju Rank E)</span>
+                </div>
+                <div class="w-full h-3 bg-paper-light border-2 border-paper-ink p-0.5">
+                    <div id="guildBoardRpBar" class="h-full bar-fill-hatch transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="guildTab_daily" onclick="switchGuildQuestTab('daily')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Harian (5)</button>
+                <button id="guildTab_weekly" onclick="switchGuildQuestTab('weekly')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">Mingguan (5)</button>
+                <button id="guildTab_story" onclick="switchGuildQuestTab('story')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">Cerita (5)</button>
+            </div>
+
+            <div id="guildQuestList" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
     <!-- ==============================================================
          JAVASCRIPT ENGINE: STATE, TYPEWRITER, AUDIO, HOME, COMBAT
          ============================================================== -->
     <script defer src="js/audio.js"></script>
     <script defer src="js/dialogue.js"></script>
+    <script defer src="js/world-data.js"></script>
     <script defer src="js/data.js"></script>
     <script defer src="js/storage.js"></script>
     <script defer src="js/core.js"></script>
+    <script defer src="js/guild.js"></script>
     <script defer src="js/home.js"></script>
     <script defer src="js/combat.js"></script>
     <script defer src="js/monsters.js"></script>
