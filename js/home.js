@@ -388,6 +388,7 @@ function restAtHome() {
     rollDailyWeather();
     if (typeof refreshQuestsOnNewDay === 'function') refreshQuestsOnNewDay(state.day);
     const weeklyReport = typeof refreshEconomyOnNewDay === 'function' ? refreshEconomyOnNewDay(state.day) : null;
+    const calEventMsg = typeof checkCalendarEventOnNewDay === 'function' ? checkCalendarEventOnNewDay(state.day) : null;
     state.raka.hp = state.raka.maxHp;
     state.raka.mp = state.raka.maxMp;
     state.raka.morale = Math.max(state.decorOwned.includes('flower') ? 110 : 100, state.raka.morale);
@@ -398,9 +399,10 @@ function restAtHome() {
     updateHomeUI();
     saveGame();
     const extraWeekly = weeklyReport ? `\n\n${weeklyReport}` : '';
+    const extraEvent = calEventMsg ? `\n\n${calEventMsg}` : '';
     showCustomAlert(
         `FAJAR HARI KE-${state.day} • ${wObj.name}`,
-        `Raka beristirahat dengan tenang di pondok kayu. Seluruh HP, MP, dan Semangat Hati telah pulih!\n\nCuaca Hari Ini: ${wObj.desc}${extraWeekly}`
+        `Raka beristirahat dengan tenang di pondok kayu. Seluruh HP, MP, dan Semangat Hati telah pulih!\n\nCuaca Hari Ini: ${wObj.desc}${extraEvent}${extraWeekly}`
     );
 }
 

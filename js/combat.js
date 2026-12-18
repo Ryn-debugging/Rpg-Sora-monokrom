@@ -139,9 +139,12 @@ function spawnWave(waveIdx) {
         svgType: waveData.svgType,
         isBoss: !!waveData.isBoss,
         exposed: false,
+        phase: 1,
+        statuses: [],
         intent: { type: 'normal', label: 'Serangan Biasa', dmgMult: 1.0 }
     };
 
+    combat.playerStatuses = [];
     combat.rakaActed = false;
     combat.soraActed = false;
     combat.isGuarding = false;
@@ -316,6 +319,18 @@ function updateCombatUI() {
     else expBadge.classList.add('hidden');
 
     document.getElementById('enemyIntentText').textContent = combat.enemy.intent.label;
+
+    const enemyStatusEl = document.getElementById('enemyStatusBadges');
+    if (enemyStatusEl && typeof renderStatusBadgesHtml === 'function') {
+        const phaseBadge = combat.enemy.isBoss && combat.enemy.phase >= 2
+            ? '<span class="px-1.5 py-0.5 border border-paper-ink bg-paper-warm font-mono font-bold text-[10px] whitespace-nowrap">FASE 2</span> '
+            : '';
+        enemyStatusEl.innerHTML = phaseBadge + renderStatusBadgesHtml(combat.enemy.statuses);
+    }
+    const playerStatusEl = document.getElementById('playerStatusBadges');
+    if (playerStatusEl && typeof renderStatusBadgesHtml === 'function') {
+        playerStatusEl.innerHTML = renderStatusBadgesHtml(combat.playerStatuses);
+    }
 }
 
 function setCombatLog(text) {
@@ -358,9 +373,11 @@ function useSoraSkill(skillType) {
         const healAmt = getHealAmount();
         state.raka.hp = Math.min(state.raka.maxHp, state.raka.hp + healAmt);
         state.raka.morale = Math.min(120, state.raka.morale + 10);
+        const cleansed = typeof cleanseOnePlayerStatus === 'function' ? cleanseOnePlayerStatus() : null;
+        const cleanseNote = cleansed ? ` & hapus ${cleansed}!` : '!';
         spawnMangaSfx("FUUUHH~", `+${healAmt} HP PULIH`, false);
         updateCombatSoraReaction('smile', 'MENYEMBUHKAN', `"Cahaya hangat lentera rumah kita, sembuhkanlah luka Kakakku!"`);
-        setCombatLog(`Cahaya lentera Sora memulihkan +${healAmt} HP Raka!`);
+        setCombatLog(`Cahaya lentera Sora memulihkan +${healAmt} HP Raka${cleanseNote}`);
     }
 
     updateCombatUI();
@@ -422,14 +439,21 @@ function useRakaAction(actionType) {
         state.raka.mp -= 20;
         combat.bondGauge = Math.min(100, combat.bondGauge + 25);
 
-        const mult = combat.enemy.exposed ? 2.4 : 1.85;
+        const wasExposed = combat.enemy.exposed;
+        const mult = wasExposed ? 2.4 : 1.85;
         const res = calculateRakaDamage(mult);
         combat.enemy.hp -= res.dmg;
         combat.enemy.exposed = false;
+        let statusNote = '';
+        if (wasExposed && typeof applyStatusEffect === 'function') {
+            const eff = Math.random() < 0.5 ? 'bleed' : 'burn';
+            applyStatusEffect(combat.enemy.statuses, eff, 2);
+            statusNote = ` (+${eff === 'bleed' ? 'DARAH' : 'BAKAR'} 2T!)`;
+        }
 
         spawnMangaSfx("DOOOOM!!", `BELAH KABUT -${res.dmg} DMG!`, true);
         updateCombatSoraReaction('cheer', 'TEBASAN HEBAT!', `"Luar biasa Kak! Ayunan pedang Kakak membelah kabut di sekelilingnya!"`);
-        setCombatLog(`Teknik Belah Kabut Raka menghantam ${combat.enemy.name} sebesar ${res.dmg} DMG!`);
+        setCombatLog(`Teknik Belah Kabut Raka menghantam ${combat.enemy.name} sebesar ${res.dmg} DMG${statusNote}!`);
 
     } else if (actionType === 'guard') {
         playSfx('shield');
@@ -462,18 +486,23 @@ function executeUltimateBond() {
     combat.rakaActed = true;
     combat.soraActed = true;
 
-    const ultDmg = Math.round((state.raka.atk * 3.2) + (state.sora.power * 2.3) + (state.bondLv * 28));
+    const effAtk = typeof getEffectiveRakaAtk === 'function' ? getEffectiveRakaAtk() : state.raka.atk;
+    const effPwr = typeof getEffectiveSoraPower === 'function' ? getEffectiveSoraPower() : state.sora.power;
+    const ultDmg = Math.round((effAtk * 3.2) + (effPwr * 2.3) + (state.bondLv * 28));
     const ultHeal = Math.round(state.raka.maxHp * 0.4);
 
     combat.enemy.hp -= ultDmg;
     combat.enemy.exposed = false;
+    if (typeof applyStatusEffect === 'function') {
+        applyStatusEffect(combat.enemy.statuses, 'stun', 1);
+    }
     state.raka.hp = Math.min(state.raka.maxHp, state.raka.hp + ultHeal);
     state.raka.morale = 120;
     combat.barrier += 40;
 
     spawnMangaSfx("ZUDAAAAN!!", `TEBASAN FAJAR PUTIH -${ultDmg} DMG!`, true);
     updateCombatSoraReaction('cheer', 'SINERGI 100%!', `"TERIMALAH IKATAN KAMI BERDUA! Lentera Harapan Adik dan Pedang Pelindung Kakak!"`);
-    setCombatLog(`★ SINERGI ULTIMATE! Raka & Sora melancarkan Tebasan Fajar Putih (${ultDmg} DMG & Pulihkan ${ultHeal} HP)!`);
+    setCombatLog(`★ SINERGI ULTIMATE! Raka & Sora melancarkan Tebasan Fajar Putih (${ultDmg} DMG, +${ultHeal} HP & STUN 1T)!`);
 
     updateCombatUI();
     checkEnemyDefeatOrEndTurn();
@@ -536,6 +565,9 @@ function checkEnemyDefeatOrEndTurn() {
     if (combat.enemy.hp <= 0) {
         setTimeout(() => handleEnemyDefeated(), 650);
     } else {
+        if (typeof checkBossPhaseTransition === 'function' && checkBossPhaseTransition()) {
+            updateCombatUI();
+        }
         setTimeout(() => executeEnemyTurn(), 750);
     }
 }
@@ -543,12 +575,40 @@ function checkEnemyDefeatOrEndTurn() {
 function executeEnemyTurn() {
     if (!combat.active || combat.enemy.hp <= 0) return;
 
+    const e = combat.enemy;
+    const enemyTick = typeof tickStatusEffects === 'function'
+        ? tickStatusEffects(e.statuses)
+        : { totalDot: 0, skipped: false, messages: [] };
+
+    if (enemyTick.totalDot > 0) {
+        e.hp -= enemyTick.totalDot;
+        if (e.hp <= 0) {
+            setCombatLog(`${e.name} tumbang akibat efek status (${enemyTick.messages.join(', ')})!`);
+            updateCombatUI();
+            setTimeout(() => handleEnemyDefeated(), 500);
+            return;
+        }
+    }
+
+    if (enemyTick.skipped) {
+        spawnMangaSfx("TERHENTI!!", "MUSUH TERKENA STUN", false);
+        setCombatLog(`${e.name} tidak bisa bergerak giliran ini (${enemyTick.messages.join(', ')})!`);
+        combat.rakaActed = false;
+        combat.soraActed = false;
+        combat.isGuarding = false;
+        if (combat.atkBuffTurns > 0) combat.atkBuffTurns--;
+        rollEnemyIntent();
+        updateCombatUI();
+        return;
+    }
+
     playSfx('hit');
     triggerPanelShake();
 
-    const e = combat.enemy;
-    let rawDmg = Math.round(e.atk * e.intent.dmgMult);
-    let mitigated = Math.max(4, rawDmg - Math.floor(state.raka.def * 0.65));
+    const isFrozen = typeof hasStatusEffect === 'function' && hasStatusEffect(e.statuses, 'freeze');
+    let rawDmg = Math.round(e.atk * e.intent.dmgMult * (isFrozen ? 0.75 : 1.0));
+    const effDef = typeof getEffectiveRakaDef === 'function' ? getEffectiveRakaDef() : state.raka.def;
+    let mitigated = Math.max(4, rawDmg - Math.floor(effDef * 0.65));
 
     if (e.intent.type === 'target_sister') {
         if (combat.isGuarding) {
@@ -598,6 +658,18 @@ function executeEnemyTurn() {
         state.raka.morale = Math.max(35, state.raka.morale - 15);
         if (!combat.isGuarding && Math.random() < 0.45) {
             state.trauma = "Tangan Gemetar (-15% ATK)";
+        }
+        if (!combat.isGuarding && typeof applyStatusEffect === 'function' && Math.random() < 0.4) {
+            applyStatusEffect(combat.playerStatuses, 'poison', 2, 6);
+        }
+    } else if (e.intent.type === 'heavy' && !combat.isGuarding && typeof applyStatusEffect === 'function' && Math.random() < 0.35) {
+        applyStatusEffect(combat.playerStatuses, 'bleed', 2, 7);
+    }
+
+    if (typeof tickStatusEffects === 'function' && Array.isArray(combat.playerStatuses) && combat.playerStatuses.length > 0) {
+        const pTick = tickStatusEffects(combat.playerStatuses);
+        if (pTick.totalDot > 0) {
+            state.raka.hp = Math.max(1, state.raka.hp - pTick.totalDot);
         }
     }
 
@@ -652,8 +724,11 @@ function handleEnemyDefeated() {
         if (e.isBoss) recordQuestProgress('defeat_boss', null, 1);
     }
 
+    const rareDrops = typeof rollRareDrop === 'function' ? rollRareDrop(combat.stageId, e.isBoss) : [];
+    const dropSuffix = rareDrops.length > 0 ? ` • Drop Langka: ${rareDrops.join(', ')}` : '';
+
     if (combat.waveIndex < 2) {
-        setCombatLog(`${e.name} tumbang! Memperoleh +${goldReward} Perak & +1 Serpihan Kabut.`);
+        setCombatLog(`${e.name} tumbang! Memperoleh +${goldReward} Perak & +1 Serpihan Kabut.${dropSuffix}`);
         addBondExp(20);
         setTimeout(() => openNodeExplorationEvent(combat.waveIndex + 1), 850);
     } else {

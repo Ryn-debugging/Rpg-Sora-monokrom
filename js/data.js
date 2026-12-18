@@ -3,7 +3,7 @@
    ============================================================== */
 const SAVE_KEY = 'MONOCHROME_BOND_MANGA_SAVE_V3';
 const LEGACY_SAVE_KEYS = ['MONOCHROME_BOND_MANGA_SAVE_V2', 'MONOCHROME_BOND_MANGA_SAVE_V1'];
-const SAVE_VERSION = 4;
+const SAVE_VERSION = 5;
 
 const WEATHER_TYPES = [
     { id: 'clear', name: '☀️ TEDUH', desc: 'Udara tenang, lentera menyala stabil.', talkMult: 1.0 },
@@ -146,7 +146,8 @@ const defaultState = {
             accessory: 'acc_scarf'
         }
     },
-    unlockedSkills: []
+    unlockedSkills: [],
+    calendarEventsSeen: []
 };
 
 let state = JSON.parse(JSON.stringify(defaultState));

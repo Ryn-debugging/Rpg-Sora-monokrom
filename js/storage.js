@@ -77,6 +77,15 @@ const SAVE_MIGRATIONS = {
             migrated.unlockedSkills = [];
         }
         return migrated;
+    },
+    // v4 -> v5 (Fase 5: Calendar & Seasonal Events)
+    4: (data) => {
+        const migrated = Object.assign({}, data);
+        migrated.saveVersion = 5;
+        if (!Array.isArray(migrated.calendarEventsSeen)) {
+            migrated.calendarEventsSeen = [];
+        }
+        return migrated;
     }
 };
 
@@ -248,6 +257,11 @@ function sanitizeState(raw) {
     const validSkillIds = new Set(typeof SKILL_TREE_DB !== 'undefined' ? SKILL_TREE_DB.map(s => s.id) : []);
     merged.unlockedSkills = Array.isArray(src.unlockedSkills)
         ? Array.from(new Set(src.unlockedSkills.filter(id => validSkillIds.has(id))))
+        : [];
+
+    const validEventIds = new Set(typeof CALENDAR_EVENTS_DB !== 'undefined' ? CALENDAR_EVENTS_DB.map(ev => ev.id) : []);
+    merged.calendarEventsSeen = Array.isArray(src.calendarEventsSeen)
+        ? Array.from(new Set(src.calendarEventsSeen.filter(id => validEventIds.has(id))))
         : [];
 
     return merged;

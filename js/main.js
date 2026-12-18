@@ -86,7 +86,8 @@ Object.assign(window, {
     switchProgressionTab,
     buyEquipment,
     equipItem,
-    unlockSkillNode
+    unlockSkillNode,
+    openCalendarModal
 });
 
 window.onload = function () {
