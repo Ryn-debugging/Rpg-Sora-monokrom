@@ -328,7 +328,8 @@ function setCombatLog(text) {
 function useSoraSkill(skillType) {
     if (!combat.active || combat.soraActed) return;
     combat.soraActed = true;
-    combat.bondGauge = Math.min(100, combat.bondGauge + 20);
+    const warmBonus = typeof hasSkill === 'function' && hasSkill('s_warm_chorus');
+    combat.bondGauge = Math.min(100, combat.bondGauge + 20 + (warmBonus ? 8 : 0));
 
     if (skillType === 'analyze') {
         playSfx('bond');
@@ -345,12 +346,13 @@ function useSoraSkill(skillType) {
         setCombatLog(`Sora merapalkan Perisai Doa sebesar +${shAmt} Barrier untuk melindungi Raka!`);
     } else if (skillType === 'cheer') {
         playSfx('heal');
-        state.raka.mp = Math.min(state.raka.maxMp, state.raka.mp + 15);
+        const mpGain = 15 + (warmBonus ? 5 : 0);
+        state.raka.mp = Math.min(state.raka.maxMp, state.raka.mp + mpGain);
         state.raka.morale = Math.min(120, state.raka.morale + 20);
         combat.atkBuffTurns = 3;
-        spawnMangaSfx("HYAAAH!!", "+ATK & +15 MP!", false);
+        spawnMangaSfx("HYAAAH!!", `+ATK & +${mpGain} MP!`, false);
         updateCombatSoraReaction('cheer', 'MENYEMANGATI!', `"Maju terus, Kak Raka! Aku selalu percaya penuh pada kekuatan pedang Kakak!"`);
-        setCombatLog(`Seruan semangat Sora memulihkan 15 MP, +20% Semangat, dan meningkatkan ATK Raka!`);
+        setCombatLog(`Seruan semangat Sora memulihkan ${mpGain} MP, +20% Semangat, dan meningkatkan ATK Raka!`);
     } else if (skillType === 'heal') {
         playSfx('heal');
         const healAmt = getHealAmount();
@@ -365,7 +367,9 @@ function useSoraSkill(skillType) {
 }
 
 function calculateRakaDamage(mult = 1.0) {
-    let base = state.raka.atk * mult;
+    const effAtk = typeof getEffectiveRakaAtk === 'function' ? getEffectiveRakaAtk() : state.raka.atk;
+    let base = effAtk * mult;
+    if (typeof hasSkill === 'function' && hasSkill('r_slash_mastery')) base *= 1.12;
     if (state.trauma) base *= 0.85;
     if (state.raka.morale >= 100) base *= 1.2;
     else if (state.raka.morale >= 70) base *= 1.1;
@@ -376,10 +380,12 @@ function calculateRakaDamage(mult = 1.0) {
         base *= 1.12;
     }
 
-    let isCrit = combat.enemy.exposed || (Math.random() < (state.raka.morale >= 100 ? 0.25 : 0.1));
+    const critBonus = typeof getEffectiveCritChanceBonus === 'function' ? getEffectiveCritChanceBonus() : 0;
+    let isCrit = combat.enemy.exposed || (Math.random() < ((state.raka.morale >= 100 ? 0.25 : 0.1) + critBonus));
     if (isCrit) {
         let critMult = state.sora.activeBlessing.includes('Crit') ? 1.85 : 1.6;
         if (state.equippedCharm === 'bell') critMult += 0.25;
+        if (typeof hasSkill === 'function' && hasSkill('r_crit_edge')) critMult += 0.2;
         base *= critMult;
     }
     return { dmg: Math.round(base), isCrit };
@@ -428,7 +434,9 @@ function useRakaAction(actionType) {
     } else if (actionType === 'guard') {
         playSfx('shield');
         combat.isGuarding = true;
-        const guardBarrier = Math.floor(22 + state.raka.def * 1.5);
+        const effDef = typeof getEffectiveRakaDef === 'function' ? getEffectiveRakaDef() : state.raka.def;
+        const counterBonus = (typeof hasSkill === 'function' && hasSkill('r_counter_stance')) ? 12 : 0;
+        const guardBarrier = Math.floor(22 + effDef * 1.5 + counterBonus);
         combat.barrier += guardBarrier;
         combat.bondGauge = Math.min(100, combat.bondGauge + 25);
 
@@ -554,7 +562,8 @@ function executeEnemyTurn() {
             updateCombatSoraReaction('worried', 'LENTERA TERGUNCANG!', `"Kyaa! Serangannya hampir memadamkan lenteraku, Kak! Lain kali gunakan Tangkis/Pasang Badan ya!"`);
         }
     } else if (combat.isGuarding) {
-        mitigated = Math.round(mitigated * 0.35);
+        const guardFactor = (typeof hasSkill === 'function' && hasSkill('r_counter_stance')) ? 0.25 : 0.35;
+        mitigated = Math.round(mitigated * guardFactor);
     }
 
     let blocked = 0;
@@ -571,7 +580,7 @@ function executeEnemyTurn() {
         combat.dollTriggered = true;
         state.raka.hp = 1;
         combat.barrier += 45;
-        triggerMangaCutIn('"JANGAN TUMBANG, KAK RAKA!"', 'JIMAT BONEka KAIN AKTIF!');
+        triggerMangaCutIn('"JANGAN TUMBANG, KAK RAKA!"', 'JIMAT BONEKA KAIN AKTIF!');
         spawnMangaSfx("SHIIING!!", "BERTAHAN DI 1 HP (+45 BARRIER)", false);
     }
 

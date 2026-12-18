@@ -81,7 +81,12 @@ Object.assign(window, {
     claimQuest,
     openEconomyModal,
     switchEconomyTab,
-    doOddJob
+    doOddJob,
+    openProgressionModal,
+    switchProgressionTab,
+    buyEquipment,
+    equipItem,
+    unlockSkillNode
 });
 
 window.onload = function () {

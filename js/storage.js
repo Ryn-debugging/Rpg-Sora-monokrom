@@ -62,6 +62,21 @@ const SAVE_MIGRATIONS = {
             };
         }
         return migrated;
+    },
+    // v3 -> v4 (Fase 3: Equipment Slots & Skill Tree)
+    3: (data) => {
+        const migrated = Object.assign({}, data);
+        migrated.saveVersion = 4;
+        if (!migrated.equipment || typeof migrated.equipment !== 'object') {
+            migrated.equipment = {
+                owned: ['w_iron', 'a_coat', 'acc_scarf'],
+                equipped: { weapon: 'w_iron', armor: 'a_coat', accessory: 'acc_scarf' }
+            };
+        }
+        if (!Array.isArray(migrated.unlockedSkills)) {
+            migrated.unlockedSkills = [];
+        }
+        return migrated;
     }
 };
 
@@ -212,6 +227,28 @@ function sanitizeState(raw) {
                 }))
             : []
     };
+
+    // Fase 3: Equipment & Skill Tree
+    const validEquipIds = new Set(typeof EQUIPMENT_DB !== 'undefined' ? Object.keys(EQUIPMENT_DB) : []);
+    const srcEq = src.equipment && typeof src.equipment === 'object' ? src.equipment : {};
+    const starterOwned = ['w_iron', 'a_coat', 'acc_scarf'];
+    const rawOwned = Array.isArray(srcEq.owned) ? srcEq.owned.filter(id => validEquipIds.has(id)) : [];
+    const ownedSet = new Set([...starterOwned, ...rawOwned]);
+    const cleanEquipped = { weapon: 'w_iron', armor: 'a_coat', accessory: 'acc_scarf' };
+    if (srcEq.equipped && typeof srcEq.equipped === 'object') {
+        ['weapon', 'armor', 'accessory'].forEach(slot => {
+            const candidate = srcEq.equipped[slot];
+            if (typeof candidate === 'string' && ownedSet.has(candidate) && EQUIPMENT_DB[candidate]?.slot === slot) {
+                cleanEquipped[slot] = candidate;
+            }
+        });
+    }
+    merged.equipment = { owned: Array.from(ownedSet), equipped: cleanEquipped };
+
+    const validSkillIds = new Set(typeof SKILL_TREE_DB !== 'undefined' ? SKILL_TREE_DB.map(s => s.id) : []);
+    merged.unlockedSkills = Array.isArray(src.unlockedSkills)
+        ? Array.from(new Set(src.unlockedSkills.filter(id => validSkillIds.has(id))))
+        : [];
 
     return merged;
 }

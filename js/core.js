@@ -75,11 +75,17 @@ function addBondExp(amount) {
 }
 
 function getHealAmount() {
-    return Math.floor(38 + state.sora.power * 0.95 + state.bondLv * 6);
+    const pwr = typeof getEffectiveSoraPower === 'function' ? getEffectiveSoraPower() : state.sora.power;
+    let amt = 38 + pwr * 0.95 + state.bondLv * 6;
+    if (typeof hasSkill === 'function' && hasSkill('s_bright_lantern')) amt *= 1.15;
+    return Math.floor(amt);
 }
 
 function getShieldAmount() {
-    return Math.floor(32 + state.sora.power * 0.9 + state.bondLv * 5);
+    const pwr = typeof getEffectiveSoraPower === 'function' ? getEffectiveSoraPower() : state.sora.power;
+    let amt = 32 + pwr * 0.9 + state.bondLv * 5;
+    if (typeof hasSkill === 'function' && hasSkill('s_ink_ward')) amt *= 1.18;
+    return Math.floor(amt);
 }
 
 function updateHomeUI() {
@@ -142,8 +148,8 @@ function updateHomeUI() {
     if (state.worldRestored) clearBadge.classList.remove('hidden');
     else clearBadge.classList.add('hidden');
 
-    document.getElementById('statAtk').textContent = state.raka.atk;
-    document.getElementById('statDef').textContent = state.raka.def;
+    document.getElementById('statAtk').textContent = typeof getEffectiveRakaAtk === 'function' ? getEffectiveRakaAtk() : state.raka.atk;
+    document.getElementById('statDef').textContent = typeof getEffectiveRakaDef === 'function' ? getEffectiveRakaDef() : state.raka.def;
     document.getElementById('uiHp').textContent = state.raka.hp;
     document.getElementById('uiMaxHp').textContent = state.raka.maxHp;
     document.getElementById('uiMp').textContent = state.raka.mp;
@@ -178,7 +184,7 @@ function updateHomeUI() {
         moraleDesc.textContent = "\"Hati Letih: Ajak Sora ngobrol untuk memulihkan semangat!\"";
     }
 
-    document.getElementById('statSoraPwr').textContent = state.sora.power;
+    document.getElementById('statSoraPwr').textContent = typeof getEffectiveSoraPower === 'function' ? getEffectiveSoraPower() : state.sora.power;
     document.getElementById('uiActiveBlessing').textContent = state.sora.activeBlessing.split('(')[0].trim();
 
     const charmEl = document.getElementById('uiEquippedCharm');

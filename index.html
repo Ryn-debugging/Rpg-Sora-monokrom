@@ -306,6 +306,10 @@
                             <span><i class="fa-solid fa-ribbon mr-1"></i>JIMAT ADIK:</span>
                             <strong id="uiEquippedCharm" class="truncate">Belum Dipasang</strong>
                         </div>
+                        <button onclick="openProgressionModal('equipment')" class="manga-btn w-full py-1.5 px-2.5 text-[11px] font-mono font-bold flex items-center justify-between">
+                            <span><i class="fa-solid fa-shield-halved mr-1"></i>Perlengkapan &amp; Skill Tree</span>
+                            <span class="border border-current px-1 text-[10px]">BUKA</span>
+                        </button>
 
                         <div>
                             <div class="flex justify-between items-center text-[10px] font-mono uppercase text-paper-tone3 mb-1">
@@ -1385,15 +1389,41 @@
         </div>
     </div>
 
+    <!-- MODAL 13: PERLENGKAPAN & SKILL TREE (FASE 3) -->
+    <div id="modalProgression" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-4xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">PROGRESI KARAKTER</span>
+                    <h3 class="font-display font-black text-base sm:text-lg mt-1">Perlengkapan &amp; Skill Tree</h3>
+                </div>
+                <button onclick="closeModal('modalProgression')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+            </div>
+
+            <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 text-xs font-mono font-bold">
+                <span id="progressionSummary">ATK: 26 • DEF: 12 • Sora PWR: 32 • SP Tersedia: 1</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="progTab_equipment" onclick="switchProgressionTab('equipment')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Perlengkapan (3 Slot)</button>
+                <button id="progTab_skills" onclick="switchProgressionTab('skills')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">Skill Tree (Raka &amp; Sora)</button>
+            </div>
+
+            <div id="progressionModalBody" class="max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
     <!-- ==============================================================
          JAVASCRIPT ENGINE: STATE, TYPEWRITER, AUDIO, HOME, COMBAT
          ============================================================== -->
     <script defer src="js/audio.js"></script>
     <script defer src="js/dialogue.js"></script>
     <script defer src="js/world-data.js"></script>
+    <script defer src="js/progression-data.js"></script>
     <script defer src="js/data.js"></script>
     <script defer src="js/storage.js"></script>
     <script defer src="js/core.js"></script>
+    <script defer src="js/progression.js"></script>
     <script defer src="js/economy.js"></script>
     <script defer src="js/guild.js"></script>
     <script defer src="js/home.js"></script>

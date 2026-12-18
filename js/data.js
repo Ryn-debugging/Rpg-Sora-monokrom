@@ -3,7 +3,7 @@
    ============================================================== */
 const SAVE_KEY = 'MONOCHROME_BOND_MANGA_SAVE_V3';
 const LEGACY_SAVE_KEYS = ['MONOCHROME_BOND_MANGA_SAVE_V2', 'MONOCHROME_BOND_MANGA_SAVE_V1'];
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 
 const WEATHER_TYPES = [
     { id: 'clear', name: '☀️ TEDUH', desc: 'Udara tenang, lentera menyala stabil.', talkMult: 1.0 },
@@ -137,7 +137,16 @@ const defaultState = {
         weeklyExpense: 0,
         nextUpkeepDay: 8,
         recentLogs: [] // [{ day, label, delta }]
-    }
+    },
+    equipment: {
+        owned: ['w_iron', 'a_coat', 'acc_scarf'],
+        equipped: {
+            weapon: 'w_iron',
+            armor: 'a_coat',
+            accessory: 'acc_scarf'
+        }
+    },
+    unlockedSkills: []
 };
 
 let state = JSON.parse(JSON.stringify(defaultState));
