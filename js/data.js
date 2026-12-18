@@ -105,7 +105,7 @@ const defaultState = {
         bread: 1,
         tea: 1
     },
-    stagesCleared: [false, false, false],
+    stagesCleared: [false, false, false, false],
     guild: {
         rp: 0,
         weeklyCycleDay: 1
@@ -331,6 +331,18 @@ const DUNGEON_STAGES = [
             { name: "Bayangan Keraguan", hp: 320, atk: 46, gold: 95, svgType: "wraith" },
             { name: "Algojo Zirah Hitam", hp: 380, atk: 54, gold: 115, svgType: "knight" },
             { name: "FINAL BOSS: Raja Kabut Kelabu", hp: 700, atk: 66, gold: 320, svgType: "overlord", isBoss: true }
+        ]
+    },
+    {
+        id: 3,
+        isSecret: true,
+        name: "Celak Hitam Abadi",
+        subtitle: "Wilayah Rahasia / NG+ • Gema Cermin Masa Lalu",
+        recommended: "Syarat: Tamat / NG+ • Secret Boss",
+        waves: [
+            { name: "Anjing Gema Tinta", hp: 390, atk: 58, gold: 140, svgType: "echo" },
+            { name: "Ksatria Tanpa Nama", hp: 460, atk: 64, gold: 165, svgType: "knight" },
+            { name: "SECRET BOSS: Bayangan Cermin Raka", hp: 860, atk: 76, gold: 450, svgType: "mirror", isBoss: true }
         ]
     }
 ];

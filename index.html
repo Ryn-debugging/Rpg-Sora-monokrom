@@ -1187,7 +1187,7 @@
 
     <!-- MODAL 4: PILIH LOKASI EKSPEDISI DUNGEON -->
     <div id="modalDungeonSelect" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-        <div class="manga-double-border max-w-3xl w-full p-5 sm:p-6 flex flex-col gap-4">
+        <div class="manga-double-border max-w-4xl w-full p-5 sm:p-6 flex flex-col gap-4">
             <div class="flex items-center justify-between border-b-2 border-paper-ink pb-2.5">
                 <div>
                     <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">PETA DUNIA KELABU</span>
@@ -1195,7 +1195,7 @@
                 </div>
                 <button onclick="closeModal('modalDungeonSelect')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
             </div>
-            <div id="dungeonStageList" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+            <div id="dungeonStageList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
         </div>
     </div>
 
@@ -1327,15 +1327,18 @@
                 </div>
             </div>
 
-            <div class="bg-paper-warm border-2 border-paper-ink p-3.5 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                    <span id="locationNpcName" class="font-extrabold uppercase underline">NPC</span>
-                    <span id="locationNpcRel" class="font-bold">Hubungan: 0/100</span>
+            <div class="bg-paper-warm border-2 border-paper-ink p-3.5 flex flex-col sm:flex-row items-center sm:items-start gap-3.5">
+                <div id="locationNpcPortrait" class="shrink-0"></div>
+                <div class="flex-1 w-full space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                        <span id="locationNpcName" class="font-extrabold uppercase underline">NPC</span>
+                        <span id="locationNpcRel" class="font-bold">Hubungan: 0/100</span>
+                    </div>
+                    <div class="w-full h-2 bg-paper-light border border-paper-ink p-0.5">
+                        <div id="locationNpcRelBar" class="h-full bar-fill-ink transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="locationNpcDialogue" class="font-serif text-sm sm:text-base leading-relaxed text-paper-ink whitespace-pre-line pt-1"></p>
                 </div>
-                <div class="w-full h-2 bg-paper-light border border-paper-ink p-0.5">
-                    <div id="locationNpcRelBar" class="h-full bar-fill-ink transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <p id="locationNpcDialogue" class="font-serif text-sm sm:text-base leading-relaxed text-paper-ink whitespace-pre-line pt-1"></p>
             </div>
 
             <div id="locationActions" class="flex flex-col gap-2"></div>
@@ -1490,7 +1493,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button id="endTab_achievements" onclick="switchEndgameTab('achievements')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Pencapaian (8)</button>
+                <button id="endTab_achievements" onclick="switchEndgameTab('achievements')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Pencapaian (9)</button>
                 <button id="endTab_ngplus" onclick="switchEndgameTab('ngplus')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">New Game+ &amp; Kesulitan</button>
             </div>
 
@@ -1504,6 +1507,7 @@
     <script defer src="js/audio.js"></script>
     <script defer src="js/dialogue.js"></script>
     <script defer src="js/world-data.js"></script>
+    <script defer src="js/npc-portraits.js"></script>
     <script defer src="js/progression-data.js"></script>
     <script defer src="js/calendar-data.js"></script>
     <script defer src="js/story-data.js"></script>

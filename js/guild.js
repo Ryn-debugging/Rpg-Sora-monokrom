@@ -262,6 +262,10 @@ function renderLocationModal(loc) {
     document.getElementById('locationNpcName').textContent = `${npc.name} — ${npc.role}`;
     document.getElementById('locationNpcRel').textContent = `Hubungan: ${rel}/100 (${tier.label})`;
     document.getElementById('locationNpcDialogue').textContent = getNpcGreeting(npc);
+    const portraitEl = document.getElementById('locationNpcPortrait');
+    if (portraitEl && typeof getNpcPortraitSvg === 'function') {
+        portraitEl.innerHTML = getNpcPortraitSvg(npc.id);
+    }
 
     const relBar = document.getElementById('locationNpcRelBar');
     if (relBar) relBar.style.width = `${Math.min(100, rel)}%`;

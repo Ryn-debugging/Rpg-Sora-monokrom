@@ -60,6 +60,12 @@ const ACHIEVEMENTS_DB = [
         title: 'Lembaran Baru',
         desc: 'Mulai siklus New Game+ minimal 1 kali.',
         check: () => state.endgame && (state.endgame.ngPlusCount || 0) >= 1
+    },
+    {
+        id: 'ach_secret_boss',
+        title: 'Melampaui Bayangan',
+        desc: 'Kalahkan Secret Boss di Wilayah Rahasia Celak Hitam Abadi.',
+        check: () => Array.isArray(state.stagesCleared) && Boolean(state.stagesCleared[3])
     }
 ];
 

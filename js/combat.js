@@ -22,12 +22,15 @@ function openDungeonSelectModal() {
     box.innerHTML = '';
     DUNGEON_STAGES.forEach((st, idx) => {
         const cleared = state.stagesCleared[idx];
-        const unlocked = idx === 0 || state.stagesCleared[idx - 1];
+        const unlocked = st.isSecret
+            ? Boolean(state.worldRestored || (state.endgame && state.endgame.ngPlusCount >= 1))
+            : (idx === 0 || state.stagesCleared[idx - 1]);
+        const badgeLabel = st.isSecret ? 'RAHASIA / NG+' : `WILAYAH ${idx + 1}`;
         box.innerHTML += `
             <div class="bg-paper-warm border-2 border-paper-ink p-4 flex flex-col justify-between gap-3 ${!unlocked ? 'opacity-50' : ''}">
                 <div>
                     <div class="flex items-center justify-between font-mono text-[10px] mb-1">
-                        <span class="px-2 py-0.5 bg-paper-ink text-paper-light font-bold">WILAYAH ${idx + 1}</span>
+                        <span class="px-2 py-0.5 bg-paper-ink text-paper-light font-bold">${badgeLabel}</span>
                         ${cleared ? '<span class="font-extrabold underline">✓ SELESAI</span>' : ''}
                     </div>
                     <h4 class="font-display font-black text-sm uppercase mt-1">${st.name}</h4>
