@@ -101,6 +101,7 @@ function craftCharm(charmId) {
     playSfx('heal');
     state.materials -= ch.matCost;
     state.gold -= ch.goldCost;
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Rajut: ${ch.name}`, -ch.goldCost);
     state.charmsOwned.push(charmId);
     state.equippedCharm = charmId;
     if (typeof recordQuestProgress === 'function') recordQuestProgress('craft_item', null, 1);
@@ -130,6 +131,7 @@ function craftDecor(decorId) {
     playSfx('victory');
     state.materials -= dc.matCost;
     state.gold -= dc.goldCost;
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Dekor: ${dc.name}`, -dc.goldCost);
     state.decorOwned.push(decorId);
     if (typeof recordQuestProgress === 'function') recordQuestProgress('craft_item', null, 1);
 
@@ -248,6 +250,7 @@ function cookItem(itemId) {
     }
     playSfx('heal');
     state.gold -= item.cost;
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Masak: ${item.name}`, -item.cost);
     state.inventory[itemId] = (state.inventory[itemId] || 0) + 1;
     if (typeof recordQuestProgress === 'function') recordQuestProgress('cook_item', null, 1);
 
@@ -351,6 +354,7 @@ function buyUpgrade(type, cost) {
     }
     playSfx('shield');
     state.gold -= cost;
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Tempa/Riset: ${type}`, -cost);
     if (type === 'weapon') {
         state.raka.weaponLv++;
         state.raka.atk += 6;
@@ -383,6 +387,7 @@ function restAtHome() {
     state.timeIndex = 0;
     rollDailyWeather();
     if (typeof refreshQuestsOnNewDay === 'function') refreshQuestsOnNewDay(state.day);
+    const weeklyReport = typeof refreshEconomyOnNewDay === 'function' ? refreshEconomyOnNewDay(state.day) : null;
     state.raka.hp = state.raka.maxHp;
     state.raka.mp = state.raka.maxMp;
     state.raka.morale = Math.max(state.decorOwned.includes('flower') ? 110 : 100, state.raka.morale);
@@ -392,9 +397,10 @@ function restAtHome() {
     playTypewriter(`"Selamat pagi, Kak Raka! Memasuki Hari ke-${state.day} (${wObj.name}), tubuh dan semangat Kakak sudah pulih. Ayo kita jalani hari ini bersama-sama!"`, 'vnDialogueText');
     updateHomeUI();
     saveGame();
+    const extraWeekly = weeklyReport ? `\n\n${weeklyReport}` : '';
     showCustomAlert(
         `FAJAR HARI KE-${state.day} • ${wObj.name}`,
-        `Raka beristirahat dengan tenang di pondok kayu. Seluruh HP, MP, dan Semangat Hati telah pulih!\n\nCuaca Hari Ini: ${wObj.desc}`
+        `Raka beristirahat dengan tenang di pondok kayu. Seluruh HP, MP, dan Semangat Hati telah pulih!\n\nCuaca Hari Ini: ${wObj.desc}${extraWeekly}`
     );
 }
 

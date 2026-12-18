@@ -308,6 +308,7 @@ const MARKET_STOCK = [
         name: 'Serpihan Kabut (x1)',
         icon: 'fa-gem',
         cost: 35,
+        baseStock: 4,
         desc: 'Bahan kerajinan Jimat Pelindung & Dekorasi Pondok.',
         kind: 'material',
         amount: 1
@@ -317,6 +318,7 @@ const MARKET_STOCK = [
         name: 'Sup Hangat Kemasan (x1)',
         icon: 'fa-bowl-rice',
         cost: 42,
+        baseStock: 3,
         desc: 'Langsung masuk ke Tas Bekal tanpa memakan waktu masak.',
         kind: 'item',
         itemId: 'soup',
@@ -327,6 +329,7 @@ const MARKET_STOCK = [
         name: 'Roti Gandum Madu (x1)',
         icon: 'fa-bread-slice',
         cost: 42,
+        baseStock: 3,
         desc: 'Bekal pemulih MP praktis untuk dibawa ke dungeon.',
         kind: 'item',
         itemId: 'bread',
@@ -337,9 +340,64 @@ const MARKET_STOCK = [
         name: 'Teh Herba Putih (x1)',
         icon: 'fa-mug-hot',
         cost: 58,
+        baseStock: 2,
         desc: 'Minuman pereda Beban Pikiran siap bawa ke ekspedisi.',
         kind: 'item',
         itemId: 'tea',
         amount: 1
     }
 ];
+
+const ODD_JOBS_DB = [
+    {
+        id: 'job_guard',
+        name: 'Jaga Gerbang Desa',
+        location: 'Guild Hall',
+        icon: 'fa-shield-halved',
+        pay: 45,
+        hpCost: 20,
+        mpCost: 0,
+        bonusLabel: '+10 RP Guild',
+        npcId: 'kira',
+        desc: 'Berjaga di pos gerbang utara selama 1 fase waktu.'
+    },
+    {
+        id: 'job_market',
+        name: 'Bantu Bongkar Muat Lapak',
+        location: 'Market',
+        icon: 'fa-boxes-stacked',
+        pay: 50,
+        hpCost: 0,
+        mpCost: 15,
+        bonusLabel: '+6 Hubungan Bima',
+        npcId: 'bima',
+        desc: 'Angkut peti logistik pagi untuk pedagang pasar.'
+    },
+    {
+        id: 'job_smith',
+        name: 'Pompa Bara Tungku',
+        location: 'Blacksmith',
+        icon: 'fa-fire-burner',
+        pay: 55,
+        hpCost: 20,
+        mpCost: 0,
+        bonusLabel: '+10 EXP Ikatan',
+        npcId: 'daru',
+        desc: 'Membantu Daru menjaga suhu tungku tempa besi.'
+    },
+    {
+        id: 'job_clinic',
+        name: 'Racik Ramuan Dasar',
+        location: 'Clinic',
+        icon: 'fa-mortar-pestle',
+        pay: 40,
+        hpCost: 0,
+        mpCost: 10,
+        bonusLabel: '+6 Hubungan Lina & +1 Teh jika stok kosong',
+        npcId: 'lina',
+        desc: 'Membantu Lina memilah daun obat putih di klinik.'
+    }
+];
+
+const WEEKLY_UPKEEP_BASE = 60;
+const GUILD_WEEKLY_STIPENDS = [20, 35, 55, 80, 110, 145, 200]; // F..S

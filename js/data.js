@@ -3,7 +3,7 @@
    ============================================================== */
 const SAVE_KEY = 'MONOCHROME_BOND_MANGA_SAVE_V3';
 const LEGACY_SAVE_KEYS = ['MONOCHROME_BOND_MANGA_SAVE_V2', 'MONOCHROME_BOND_MANGA_SAVE_V1'];
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 const WEATHER_TYPES = [
     { id: 'clear', name: '☀️ TEDUH', desc: 'Udara tenang, lentera menyala stabil.', talkMult: 1.0 },
@@ -123,6 +123,20 @@ const defaultState = {
         active: [],     // list of quest IDs
         progress: {},   // { [questId]: number }
         claimed: []     // list of claimed quest IDs
+    },
+    economy: {
+        marketStock: {
+            buy_material: 4,
+            buy_soup: 3,
+            buy_bread: 3,
+            buy_tea: 2
+        },
+        marketDay: 1,
+        jobsDoneToday: [],
+        weeklyIncome: 0,
+        weeklyExpense: 0,
+        nextUpkeepDay: 8,
+        recentLogs: [] // [{ day, label, delta }]
     }
 };
 

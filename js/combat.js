@@ -635,6 +635,7 @@ function handleEnemyDefeated() {
     const e = combat.enemy;
     const goldReward = state.weather === 'mist' ? Math.round(e.gold * 1.15) : e.gold;
     state.gold += goldReward;
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Rampasan: ${e.name}`, goldReward);
     state.materials = (state.materials || 0) + 1;
 
     if (typeof recordQuestProgress === 'function') {

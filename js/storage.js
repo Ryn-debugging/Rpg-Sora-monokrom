@@ -44,6 +44,24 @@ const SAVE_MIGRATIONS = {
             migrated.quests = { active: [], progress: {}, claimed: [] };
         }
         return migrated;
+    },
+    // v2 -> v3 (Fase 2: Economy, Dynamic Market Stock, Odd Jobs, Weekly Upkeep)
+    2: (data) => {
+        const migrated = Object.assign({}, data);
+        migrated.saveVersion = 3;
+        if (!migrated.economy || typeof migrated.economy !== 'object') {
+            const curDay = Math.max(1, Number(migrated.day) || 1);
+            migrated.economy = {
+                marketStock: { buy_material: 4, buy_soup: 3, buy_bread: 3, buy_tea: 2 },
+                marketDay: curDay,
+                jobsDoneToday: [],
+                weeklyIncome: 0,
+                weeklyExpense: 0,
+                nextUpkeepDay: curDay + (7 - ((curDay - 1) % 7)),
+                recentLogs: []
+            };
+        }
+        return migrated;
     }
 };
 
@@ -158,6 +176,42 @@ function sanitizeState(raw) {
             }
         });
     }
+
+    // Fase 2: Economy & Daily Life
+    const srcEco = src.economy && typeof src.economy === 'object' ? src.economy : {};
+    const stockDefaults = base.economy.marketStock;
+    const cleanStock = {};
+    Object.keys(stockDefaults).forEach(sid => {
+        cleanStock[sid] = Math.floor(
+            toFiniteNumber(
+                srcEco.marketStock ? srcEco.marketStock[sid] : undefined,
+                stockDefaults[sid],
+                0,
+                stockDefaults[sid]
+            )
+        );
+    });
+    const validJobIds = new Set(typeof ODD_JOBS_DB !== 'undefined' ? ODD_JOBS_DB.map(j => j.id) : []);
+    merged.economy = {
+        marketStock: cleanStock,
+        marketDay: Math.floor(toFiniteNumber(srcEco.marketDay, merged.day, 1)),
+        jobsDoneToday: Array.isArray(srcEco.jobsDoneToday)
+            ? srcEco.jobsDoneToday.filter(id => validJobIds.has(id))
+            : [],
+        weeklyIncome: Math.floor(toFiniteNumber(srcEco.weeklyIncome, 0, 0)),
+        weeklyExpense: Math.floor(toFiniteNumber(srcEco.weeklyExpense, 0, 0)),
+        nextUpkeepDay: Math.floor(toFiniteNumber(srcEco.nextUpkeepDay, merged.day + 7, 1)),
+        recentLogs: Array.isArray(srcEco.recentLogs)
+            ? srcEco.recentLogs
+                .filter(entry => entry && typeof entry === 'object' && typeof entry.label === 'string' && Number.isFinite(Number(entry.delta)))
+                .slice(0, 6)
+                .map(entry => ({
+                    day: Math.floor(toFiniteNumber(entry.day, merged.day, 1)),
+                    label: entry.label.slice(0, 48),
+                    delta: Math.round(Number(entry.delta))
+                }))
+            : []
+    };
 
     return merged;
 }

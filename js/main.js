@@ -78,7 +78,10 @@ Object.assign(window, {
     switchGuildQuestTab,
     acceptQuest,
     abandonQuest,
-    claimQuest
+    claimQuest,
+    openEconomyModal,
+    switchEconomyTab,
+    doOddJob
 });
 
 window.onload = function () {

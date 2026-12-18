@@ -1288,9 +1288,14 @@
             </div>
             <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <span id="worldMapGuildSummary" class="font-bold">RANK F (Pemula) • 0 RP • Misi Aktif: 0</span>
-                <button onclick="closeModal('modalWorldMap'); openGuildBoardModal();" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
-                    <i class="fa-solid fa-scroll mr-1"></i>PAPAN MISI
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="closeModal('modalWorldMap'); openEconomyModal('jobs');" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
+                        <i class="fa-solid fa-briefcase mr-1"></i>KERJA &amp; KAS
+                    </button>
+                    <button onclick="closeModal('modalWorldMap'); openGuildBoardModal();" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
+                        <i class="fa-solid fa-scroll mr-1"></i>PAPAN MISI
+                    </button>
+                </div>
             </div>
             <div id="worldMapGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
@@ -1356,6 +1361,30 @@
         </div>
     </div>
 
+    <!-- MODAL 12: KERJA SAMBILAN & BUKU KAS MINGGUAN (FASE 2) -->
+    <div id="modalEconomy" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-3xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">EKONOMI &amp; KEHIDUPAN HARIAN</span>
+                    <h3 class="font-display font-black text-base sm:text-lg mt-1">Kerja Sambilan &amp; Buku Kas Mingguan</h3>
+                </div>
+                <button onclick="closeModal('modalEconomy')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+            </div>
+
+            <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 text-xs font-mono font-bold">
+                <span id="economyHeaderSummary">Saldo: 120P • Tagihan Pondok: 60P • Gaji Guild: +20P/mgg</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="ecoTab_jobs" onclick="switchEconomyTab('jobs')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Kerja Sambilan</button>
+                <button id="ecoTab_ledger" onclick="switchEconomyTab('ledger')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">Buku Kas Mingguan</button>
+            </div>
+
+            <div id="economyModalBody" class="max-h-[360px] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
     <!-- ==============================================================
          JAVASCRIPT ENGINE: STATE, TYPEWRITER, AUDIO, HOME, COMBAT
          ============================================================== -->
@@ -1365,6 +1394,7 @@
     <script defer src="js/data.js"></script>
     <script defer src="js/storage.js"></script>
     <script defer src="js/core.js"></script>
+    <script defer src="js/economy.js"></script>
     <script defer src="js/guild.js"></script>
     <script defer src="js/home.js"></script>
     <script defer src="js/combat.js"></script>

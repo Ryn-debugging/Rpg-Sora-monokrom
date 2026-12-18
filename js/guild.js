@@ -163,6 +163,7 @@ function claimQuest(questId) {
     const bonusGold = q.category === 'daily' ? getDailyGoldBonusByRank() : 0;
     const totalGold = q.rewardGold + bonusGold;
     state.gold += totalGold;
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Quest: ${q.title}`, totalGold);
     if (q.rewardMat > 0) state.materials = (state.materials || 0) + q.rewardMat;
 
     state.quests.active = state.quests.active.filter(id => id !== questId);
@@ -285,20 +286,26 @@ function renderLocationModal(loc) {
             </button>
         `;
     } else if (loc.id === 'market') {
+        const note = typeof getMarketPriceNote === 'function' ? getMarketPriceNote() : '';
+        html += `<div class="text-[11px] font-mono bg-paper-light border border-paper-ink px-2.5 py-1.5 flex flex-wrap justify-between gap-2"><span>${note}</span><button onclick="openEconomyModal('jobs')" class="underline font-bold">Kerja Sambilan / Kas</button></div>`;
         html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">`;
         MARKET_STOCK.forEach(item => {
-            const canBuy = state.gold >= item.cost;
+            const dynCost = typeof getDynamicMarketPrice === 'function' ? getDynamicMarketPrice(item) : item.cost;
+            const stockLeft = typeof getMarketStockLeft === 'function' ? getMarketStockLeft(item.id) : (item.baseStock || 3);
+            const canBuy = state.gold >= dynCost && stockLeft > 0;
+            const btnText = stockLeft <= 0 ? 'STOK HABIS' : (state.gold >= dynCost ? 'BELI SEKARANG' : 'PERAK KURANG');
             html += `
                 <div class="bg-paper-warm border-2 border-paper-ink p-2.5 flex flex-col justify-between gap-2">
                     <div>
-                        <div class="flex items-center justify-between font-mono font-bold text-xs">
+                        <div class="flex items-center justify-between gap-1 font-mono font-bold text-xs">
                             <span><i class="fa-solid ${item.icon} mr-1"></i>${item.name}</span>
-                            <span class="bg-paper-ink text-paper-light px-1.5 py-0.5 text-[10px]">${item.cost}P</span>
+                            <span class="bg-paper-ink text-paper-light px-1.5 py-0.5 text-[10px] shrink-0">${dynCost}P</span>
                         </div>
                         <p class="font-serif text-[11px] text-paper-tone3 mt-1 leading-snug">${item.desc}</p>
+                        <div class="font-mono text-[10px] font-bold mt-1">Stok hari ini: ${stockLeft}/${item.baseStock || 3}</div>
                     </div>
                     <button onclick="buyMarketItem('${item.id}')" ${canBuy ? '' : 'disabled'} class="manga-btn w-full py-1.5 font-mono font-bold text-[11px]">
-                        ${canBuy ? 'BELI SEKARANG' : 'PERAK KURANG'}
+                        ${btnText}
                     </button>
                 </div>
             `;
@@ -368,9 +375,16 @@ function talkToNpc(npcId) {
 
 function buyMarketItem(stockId) {
     const stock = MARKET_STOCK.find(s => s.id === stockId);
-    if (!stock || state.gold < stock.cost) return;
+    if (!stock) return;
+    const dynCost = typeof getDynamicMarketPrice === 'function' ? getDynamicMarketPrice(stock) : stock.cost;
+    const stockLeft = typeof getMarketStockLeft === 'function' ? getMarketStockLeft(stockId) : 1;
+    if (stockLeft <= 0 || state.gold < dynCost) return;
+
     playSfx('victory');
-    state.gold -= stock.cost;
+    state.gold -= dynCost;
+    if (typeof decrementMarketStock === 'function') decrementMarketStock(stockId);
+    if (typeof recordEconomyTx === 'function') recordEconomyTx(`Beli: ${stock.name}`, -dynCost);
+
     if (stock.kind === 'material') {
         state.materials = (state.materials || 0) + stock.amount;
     } else if (stock.kind === 'item') {
@@ -386,6 +400,7 @@ function useClinicService(service) {
     if (service === 'heal' && state.gold >= 25 && state.raka.hp < state.raka.maxHp) {
         playSfx('heal');
         state.gold -= 25;
+        if (typeof recordEconomyTx === 'function') recordEconomyTx('Klinik: Rawat Luka', -25);
         state.raka.hp = state.raka.maxHp;
         updateHomeUI();
         saveGame();
@@ -394,6 +409,7 @@ function useClinicService(service) {
     } else if (service === 'therapy' && state.gold >= 30 && state.trauma) {
         playSfx('heal');
         state.gold -= 30;
+        if (typeof recordEconomyTx === 'function') recordEconomyTx('Klinik: Terapi Batin', -30);
         state.trauma = null;
         state.raka.morale = Math.min(120, state.raka.morale + 15);
         updateHomeUI();
