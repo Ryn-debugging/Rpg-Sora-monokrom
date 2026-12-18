@@ -383,3 +383,53 @@ function confirmResetSave() {
         }
     );
 }
+
+function exportSaveJSON() {
+    try {
+        saveGame();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `monochrome-bond-hari-${state.day}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        playSfx('click');
+        showCustomAlert('BACKUP SAVE BERHASIL', `File save Hari ke-${state.day} (v${SAVE_VERSION}) telah diunduh.`);
+    } catch (e) {
+        showCustomAlert('GAGAL EKSPOR', 'Browser tidak mengizinkan pengunduhan file save saat ini.');
+    }
+}
+
+function importSaveJSON() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(String(reader.result || ''));
+                const migrated = migrateSaveData(parsed);
+                state = sanitizeState(migrated);
+                saveGame();
+                retreatToHome(true);
+                updateHomeUI();
+                if (typeof renderEndgameModal === 'function' && !document.getElementById('modalEndgame').classList.contains('hidden')) {
+                    renderEndgameModal();
+                }
+                playSfx('victory');
+                showCustomAlert('IMPOR SAVE BERHASIL', `Save Hari ke-${state.day} berhasil dimuat dan dimigrasi ke v${SAVE_VERSION}!`);
+            } catch (err) {
+                playSfx('hit');
+                showCustomAlert('FILE TIDAK VALID', 'File yang dipilih bukan format save JSON Monochrome Bond yang valid.');
+            }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}

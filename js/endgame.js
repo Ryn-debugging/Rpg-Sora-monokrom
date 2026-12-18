@@ -276,6 +276,13 @@ function renderEndgameModal() {
                         ${state.worldRestored ? '★ MULAI NEW GAME+ SEKARANG' : 'TERKUNCI — KALAHKAN FINAL BOSS WILAYAH 3'}
                     </button>
                 </div>
+                <div class="bg-paper-light border-2 border-paper-ink p-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-bold">Backup Save Lokal (v${typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7})</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportSaveJSON()" class="manga-btn px-3 py-1.5 font-mono font-bold text-[11px]">EKSPOR JSON</button>
+                        <button onclick="importSaveJSON()" class="manga-btn px-3 py-1.5 font-mono font-bold text-[11px]">IMPOR JSON</button>
+                    </div>
+                </div>
             </div>
         `;
     }

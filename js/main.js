@@ -95,7 +95,9 @@ Object.assign(window, {
     openEndgameModal,
     switchEndgameTab,
     setGameDifficulty,
-    confirmStartNewGamePlus
+    confirmStartNewGamePlus,
+    exportSaveJSON,
+    importSaveJSON
 });
 
 window.onload = function () {
