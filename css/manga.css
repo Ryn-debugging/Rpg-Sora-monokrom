@@ -1,0 +1,273 @@
+/* ==============================================================
+   100% MONOCHROME MANGA / PEN-AND-INK VISUAL ENGINE
+   STRICT PALETTE: #F4F2EC, #E8E5DC, #C8C4B8, #8C887E, #4A4740, #141311
+   ============================================================== */
+:root {
+    --paper-light: #F4F2EC;
+    --paper-warm: #E8E5DC;
+    --tone-light: #C8C4B8;
+    --tone-mid: #8C887E;
+    --tone-dark: #4A4740;
+    --sumi-ink: #141311;
+    --pure-black: #000000;
+}
+
+* {
+    box-sizing: border-box;
+    border-color: #141311;
+}
+
+body {
+    background-color: var(--paper-warm);
+    color: var(--sumi-ink);
+    font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    user-select: none;
+    /* Subtle Manga Paper Grain & Halftone Screentone Background */
+    background-image:
+        radial-gradient(var(--tone-mid) 0.75px, transparent 0.75px),
+        repeating-linear-gradient(45deg, rgba(20, 19, 17, 0.025) 0px, rgba(20, 19, 17, 0.025) 1px, transparent 1px, transparent 5px);
+    background-size: 12px 12px, 100% 100%;
+}
+
+/* Manga Panel Borders & Hard Ink Shadows */
+.manga-panel {
+    background-color: var(--paper-light);
+    border: 2px solid var(--sumi-ink);
+    box-shadow: 4px 4px 0px var(--sumi-ink);
+}
+
+.manga-panel-dark {
+    background-color: var(--sumi-ink);
+    color: var(--paper-light);
+    border: 2px solid var(--sumi-ink);
+    box-shadow: 4px 4px 0px var(--tone-dark);
+}
+
+.manga-double-border {
+    background-color: var(--paper-light);
+    border: 3px double var(--sumi-ink);
+    outline: 1px solid var(--sumi-ink);
+    outline-offset: -5px;
+    box-shadow: 4px 4px 0px var(--sumi-ink);
+}
+
+/* Manga Button Interactions */
+.manga-btn {
+    background-color: var(--paper-light);
+    color: var(--sumi-ink);
+    border: 2px solid var(--sumi-ink);
+    box-shadow: 3px 3px 0px var(--sumi-ink);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.manga-btn:hover:not(:disabled) {
+    background-color: var(--sumi-ink);
+    color: var(--paper-light);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--tone-dark);
+}
+
+.manga-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px var(--sumi-ink);
+}
+
+.manga-btn:disabled {
+    background-color: var(--paper-warm);
+    color: var(--tone-mid);
+    border-color: var(--tone-mid);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.manga-btn-invert {
+    background-color: var(--sumi-ink);
+    color: var(--paper-light);
+    border: 2px solid var(--sumi-ink);
+    box-shadow: 3px 3px 0px var(--tone-dark);
+    transition: all 0.12s ease;
+}
+
+.manga-btn-invert:hover:not(:disabled) {
+    background-color: var(--paper-light);
+    color: var(--sumi-ink);
+    box-shadow: 4px 4px 0px var(--sumi-ink);
+}
+
+/* Screentone & Crosshatch Patterns for Progress Bars & Panels */
+.screentone-light {
+    background-image: radial-gradient(var(--sumi-ink) 1px, transparent 1px);
+    background-size: 6px 6px;
+}
+
+.screentone-dense {
+    background-color: var(--paper-warm);
+    background-image: radial-gradient(var(--sumi-ink) 1.35px, transparent 1.35px);
+    background-size: 5px 5px;
+}
+
+.crosshatch-bg {
+    background-image:
+        repeating-linear-gradient(45deg, rgba(20, 19, 17, 0.12) 0px, rgba(20, 19, 17, 0.12) 1px, transparent 1px, transparent 5px),
+        repeating-linear-gradient(-45deg, rgba(20, 19, 17, 0.12) 0px, rgba(20, 19, 17, 0.12) 1px, transparent 1px, transparent 5px);
+}
+
+/* Monochrome Progress Bar Fills (Zero Color - Pure Ink/Hatching/Screentone) */
+.bar-fill-ink {
+    background-color: var(--sumi-ink);
+}
+
+.bar-fill-hatch {
+    background-color: var(--paper-light);
+    background-image: repeating-linear-gradient(
+        -45deg,
+        var(--sumi-ink),
+        var(--sumi-ink) 4px,
+        var(--paper-light) 4px,
+        var(--paper-light) 8px
+    );
+}
+
+.bar-fill-cross {
+    background-color: var(--tone-light);
+    background-image:
+        repeating-linear-gradient(45deg, var(--sumi-ink) 0, var(--sumi-ink) 2px, transparent 2px, transparent 6px),
+        repeating-linear-gradient(-45deg, var(--sumi-ink) 0, var(--sumi-ink) 2px, transparent 2px, transparent 6px);
+}
+
+.bar-fill-dots {
+    background-color: var(--tone-dark);
+    background-image: radial-gradient(var(--paper-light) 1.2px, transparent 1.2px);
+    background-size: 5px 5px;
+}
+
+/* Character & Combat Animations */
+@keyframes mangaBreathe {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes talkBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-10px) scale(1.02); }
+    60% { transform: translateY(-3px) scale(0.99); }
+}
+
+@keyframes panelShake {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    15% { transform: translate(-8px, -5px) rotate(-1deg); }
+    30% { transform: translate(8px, 4px) rotate(1deg); }
+    45% { transform: translate(-6px, 5px) rotate(-0.5deg); }
+    60% { transform: translate(6px, -4px) rotate(0.5deg); }
+    75% { transform: translate(-4px, 2px) rotate(0deg); }
+}
+
+@keyframes sfxPop {
+    0% { opacity: 0; transform: scale(0.3) rotate(-14deg); }
+    30% { opacity: 1; transform: scale(1.25) rotate(6deg); }
+    65% { opacity: 1; transform: scale(1.05) rotate(-4deg); }
+    100% { opacity: 0; transform: scale(1.3) translateY(-25px) rotate(-8deg); }
+}
+
+@keyframes inkSlashAnim {
+    0% { opacity: 0; transform: scaleX(0.1) rotate(-28deg); }
+    25% { opacity: 1; transform: scaleX(1.1) rotate(-28deg); }
+    100% { opacity: 0; transform: scaleX(1.3) rotate(-28deg); }
+}
+
+.anim-breathe { animation: mangaBreathe 3.6s ease-in-out infinite; }
+.anim-talk { animation: talkBounce 0.42s ease-out; }
+.anim-shake { animation: panelShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.anim-sfx { animation: sfxPop 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.anim-slash { animation: inkSlashAnim 0.4s ease-out forwards; }
+
+@keyframes mangaCutInSlide {
+    0% { opacity: 0; transform: translateX(-100%) skewX(-14deg); }
+    20% { opacity: 1; transform: translateX(0%) skewX(-14deg); }
+    80% { opacity: 1; transform: translateX(0%) skewX(-14deg); }
+    100% { opacity: 0; transform: translateX(100%) skewX(-14deg); }
+}
+.anim-cutin { animation: mangaCutInSlide 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* Speech Bubble Tail */
+.vn-bubble {
+    position: relative;
+    background-color: var(--paper-light);
+    border: 2px solid var(--sumi-ink);
+    box-shadow: 4px 4px 0px var(--sumi-ink);
+}
+
+/* Custom Scrollbar Monochrome */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--paper-warm); border-left: 1px solid var(--sumi-ink); }
+::-webkit-scrollbar-thumb { background: var(--sumi-ink); }
+
+/* ==============================================================
+   TYPOGRAPHY & LAYOUT POLISH (Manga Type System)
+   ============================================================== */
+/* Display font (Dela Gothic One) hanya punya 1 ketebalan:
+   matikan faux-bold agar huruf tetap tajam seperti judul manga */
+.font-display {
+    font-synthesis: none;
+    font-weight: 400 !important;
+    line-height: 1.25;
+}
+.font-display.tracking-widest { letter-spacing: 0.08em; }
+.font-display.tracking-wider  { letter-spacing: 0.05em; }
+
+/* Judul seksi kecil di dalam panel: gothic tebal (Dela terlalu lebar untuk kolom sempit) */
+.manga-panel h2.font-display,
+.manga-panel h3.font-display,
+h4.font-display {
+    font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    font-weight: 900 !important;
+    letter-spacing: 0.06em;
+    font-size: 0.875rem;
+}
+/* Badge di kanan judul panel tidak boleh patah baris */
+.manga-panel .border-b-2 > span,
+.manga-panel .border-b-2 > button { white-space: nowrap; flex-shrink: 0; }
+.manga-panel .border-b-2 { gap: 0.5rem; }
+
+body { font-weight: 500; }
+
+/* Modal: tombol tutup tidak patah, dan semua modal bisa di-scroll di layar pendek */
+[onclick^="closeModal"] { white-space: nowrap; flex-shrink: 0; }
+[id^="modal"] > div { max-height: 92vh; overflow-y: auto; }
+
+/* Dialog & narasi: mincho lebih lega untuk dibaca */
+.font-serif { line-height: 1.75; letter-spacing: 0.01em; }
+.font-serif.leading-snug { line-height: 1.55; }
+
+/* HUD / label status: angka rata (tabular) agar HP/MP tidak "goyang" */
+.font-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+}
+
+/* Ukuran minimum teks agar tetap terbaca di layar kecil */
+body .text-\[10px\] { font-size: 11px; line-height: 1.35; }
+body .text-\[11px\] { font-size: 12px; line-height: 1.45; }
+
+/* Tag kecil di dalam tombol tidak boleh patah 2 baris */
+.manga-btn .border-current,
+.manga-btn-invert .border-current { white-space: nowrap; flex-shrink: 0; }
+.manga-btn > .flex.justify-between,
+.manga-btn .flex.items-center.justify-between { gap: 0.4rem; }
+
+/* Status bar header: geser horizontal di HP, tidak menumpuk */
+@media (max-width: 639px) {
+    #headerStatusBar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        margin-right: -0.75rem;
+        padding-right: 0.75rem;
+    }
+    #headerStatusBar::-webkit-scrollbar { display: none; }
+    #headerStatusBar > * { flex-shrink: 0; }
+}
