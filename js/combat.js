@@ -130,12 +130,17 @@ function spawnWave(waveIdx) {
     const stage = DUNGEON_STAGES[combat.stageId];
     const waveData = stage.waves[waveIdx];
 
+    const diffCfg = typeof getDifficultyConfig === 'function' ? getDifficultyConfig() : { enemyMult: 1.0, goldMult: 1.0 };
+    const scaledHp = Math.round(waveData.hp * diffCfg.enemyMult);
+    const scaledAtk = Math.round(waveData.atk * diffCfg.enemyMult);
+    const scaledGold = Math.round(waveData.gold * diffCfg.goldMult);
+
     combat.enemy = {
         name: waveData.name,
-        hp: waveData.hp,
-        maxHp: waveData.hp,
-        atk: waveData.atk,
-        gold: waveData.gold,
+        hp: scaledHp,
+        maxHp: scaledHp,
+        atk: scaledAtk,
+        gold: scaledGold,
         svgType: waveData.svgType,
         isBoss: !!waveData.isBoss,
         exposed: false,
@@ -739,7 +744,10 @@ function handleEnemyDefeated() {
         }
         const stage = DUNGEON_STAGES[combat.stageId];
         const wasFinalBoss = combat.stageId === 2;
-        if (wasFinalBoss) state.worldRestored = true;
+        if (wasFinalBoss) {
+            state.worldRestored = true;
+            if (typeof recordEndingUnlock === 'function') recordEndingUnlock();
+        }
 
         retreatToHome(true);
         advanceTime();

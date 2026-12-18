@@ -1294,12 +1294,18 @@
             </div>
             <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <span id="worldMapGuildSummary" class="font-bold">RANK F (Pemula) • 0 RP • Misi Aktif: 0</span>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="closeModal('modalWorldMap'); openStoryModal('chapters');" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
+                        <i class="fa-solid fa-book-journal-whills mr-1"></i>KISAH
+                    </button>
                     <button onclick="closeModal('modalWorldMap'); openEconomyModal('jobs');" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
                         <i class="fa-solid fa-briefcase mr-1"></i>KERJA &amp; KAS
                     </button>
                     <button onclick="closeModal('modalWorldMap'); openGuildBoardModal();" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
                         <i class="fa-solid fa-scroll mr-1"></i>PAPAN MISI
+                    </button>
+                    <button onclick="closeModal('modalWorldMap'); openEndgameModal('achievements');" class="manga-btn px-2.5 py-1 text-[11px] font-bold">
+                        <i class="fa-solid fa-trophy mr-1"></i>NG+
                     </button>
                 </div>
             </div>
@@ -1443,6 +1449,55 @@
         </div>
     </div>
 
+    <!-- MODAL 15: KISAH UTAMA, SIDE STORY NPC & ENDING (FASE 6) -->
+    <div id="modalStory" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-3xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">KISAH &amp; PERCABANGAN CERITA</span>
+                    <h3 class="font-display font-black text-base sm:text-lg mt-1">Alur Cerita &amp; Rute Ending</h3>
+                </div>
+                <button onclick="closeModal('modalStory')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+            </div>
+
+            <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 text-xs font-mono font-bold">
+                <span id="storyHeaderSummary">Bab Selesai: 0/4 • Kisah NPC: 0/5 • Ending Terbuka: 0/4</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="storyTab_chapters" onclick="switchStoryTab('chapters')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Bab Cerita (4)</button>
+                <button id="storyTab_npcs" onclick="switchStoryTab('npcs')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">Kisah NPC (5)</button>
+                <button id="storyTab_endings" onclick="switchStoryTab('endings')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">Rute Ending (4)</button>
+            </div>
+
+            <div id="storyModalBody" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 16: NEW GAME+, KESULITAN & PENCAPAIAN (FASE 7) -->
+    <div id="modalEndgame" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="manga-double-border max-w-3xl w-full p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-paper-ink pb-2.5">
+                <div>
+                    <span class="text-[10px] font-mono bg-paper-ink text-paper-light px-2 py-0.5 uppercase">ENDGAME &amp; REPLAYABILITY</span>
+                    <h3 class="font-display font-black text-base sm:text-lg mt-1">Pencapaian &amp; New Game+</h3>
+                </div>
+                <button onclick="closeModal('modalEndgame')" class="manga-btn px-2.5 py-1 font-mono font-bold text-xs">TUTUP [X]</button>
+            </div>
+
+            <div class="bg-paper-warm border-2 border-paper-ink px-3 py-2 text-xs font-mono font-bold">
+                <span id="endgameHeaderSummary">NG+: #0 • Kesulitan: Normal • Pencapaian: 0/8</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="endTab_achievements" onclick="switchEndgameTab('achievements')" class="manga-btn-invert px-3 py-1.5 font-mono font-bold text-xs uppercase">Pencapaian (8)</button>
+                <button id="endTab_ngplus" onclick="switchEndgameTab('ngplus')" class="manga-btn px-3 py-1.5 font-mono font-bold text-xs uppercase">New Game+ &amp; Kesulitan</button>
+            </div>
+
+            <div id="endgameModalBody" class="max-h-[400px] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
     <!-- ==============================================================
          JAVASCRIPT ENGINE: STATE, TYPEWRITER, AUDIO, HOME, COMBAT
          ============================================================== -->
@@ -1451,10 +1506,13 @@
     <script defer src="js/world-data.js"></script>
     <script defer src="js/progression-data.js"></script>
     <script defer src="js/calendar-data.js"></script>
+    <script defer src="js/story-data.js"></script>
     <script defer src="js/data.js"></script>
     <script defer src="js/storage.js"></script>
     <script defer src="js/core.js"></script>
     <script defer src="js/calendar.js"></script>
+    <script defer src="js/story.js"></script>
+    <script defer src="js/endgame.js"></script>
     <script defer src="js/progression.js"></script>
     <script defer src="js/economy.js"></script>
     <script defer src="js/guild.js"></script>

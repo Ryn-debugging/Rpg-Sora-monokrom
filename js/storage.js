@@ -86,6 +86,24 @@ const SAVE_MIGRATIONS = {
             migrated.calendarEventsSeen = [];
         }
         return migrated;
+    },
+    // v5 -> v6 (Fase 6: Main Story, Flags, Side Stories & Endings)
+    5: (data) => {
+        const migrated = Object.assign({}, data);
+        migrated.saveVersion = 6;
+        if (!migrated.story || typeof migrated.story !== 'object') {
+            migrated.story = { flags: {}, completedChapters: [], npcStoriesSeen: [], unlockedEndings: [] };
+        }
+        return migrated;
+    },
+    // v6 -> v7 (Fase 7: New Game+, Difficulty & Achievements)
+    6: (data) => {
+        const migrated = Object.assign({}, data);
+        migrated.saveVersion = 7;
+        if (!migrated.endgame || typeof migrated.endgame !== 'object') {
+            migrated.endgame = { ngPlusCount: 0, difficulty: 'normal', inheritancePoints: 0, achievements: [] };
+        }
+        return migrated;
     }
 };
 
@@ -263,6 +281,43 @@ function sanitizeState(raw) {
     merged.calendarEventsSeen = Array.isArray(src.calendarEventsSeen)
         ? Array.from(new Set(src.calendarEventsSeen.filter(id => validEventIds.has(id))))
         : [];
+
+    // Fase 6: Story & Branching Endings
+    const srcStory = src.story && typeof src.story === 'object' ? src.story : {};
+    const validChapterIds = new Set(typeof STORY_CHAPTERS_DB !== 'undefined' ? STORY_CHAPTERS_DB.map(c => c.id) : []);
+    const validNpcStoryIds = new Set(typeof NPC_SIDE_STORIES_DB !== 'undefined' ? NPC_SIDE_STORIES_DB.map(s => s.id) : []);
+    const validEndingIds = new Set(typeof ENDINGS_DB !== 'undefined' ? ENDINGS_DB.map(e => e.id) : []);
+    const cleanFlags = {};
+    if (srcStory.flags && typeof srcStory.flags === 'object') {
+        Object.keys(srcStory.flags).forEach(k => {
+            if (srcStory.flags[k]) cleanFlags[k] = true;
+        });
+    }
+    merged.story = {
+        flags: cleanFlags,
+        completedChapters: Array.isArray(srcStory.completedChapters)
+            ? Array.from(new Set(srcStory.completedChapters.filter(id => validChapterIds.has(id))))
+            : [],
+        npcStoriesSeen: Array.isArray(srcStory.npcStoriesSeen)
+            ? Array.from(new Set(srcStory.npcStoriesSeen.filter(id => validNpcStoryIds.has(id))))
+            : [],
+        unlockedEndings: Array.isArray(srcStory.unlockedEndings)
+            ? Array.from(new Set(srcStory.unlockedEndings.filter(id => validEndingIds.has(id))))
+            : []
+    };
+
+    // Fase 7: New Game+, Difficulty & Achievements
+    const srcEnd = src.endgame && typeof src.endgame === 'object' ? src.endgame : {};
+    const validDiffs = ['normal', 'hard', 'nightmare'];
+    const validAchIds = new Set(typeof ACHIEVEMENTS_DB !== 'undefined' ? ACHIEVEMENTS_DB.map(a => a.id) : []);
+    merged.endgame = {
+        ngPlusCount: Math.floor(toFiniteNumber(srcEnd.ngPlusCount, 0, 0)),
+        difficulty: validDiffs.includes(srcEnd.difficulty) ? srcEnd.difficulty : 'normal',
+        inheritancePoints: Math.floor(toFiniteNumber(srcEnd.inheritancePoints, 0, 0)),
+        achievements: Array.isArray(srcEnd.achievements)
+            ? Array.from(new Set(srcEnd.achievements.filter(id => validAchIds.has(id))))
+            : []
+    };
 
     return merged;
 }

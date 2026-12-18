@@ -87,7 +87,15 @@ Object.assign(window, {
     buyEquipment,
     equipItem,
     unlockSkillNode,
-    openCalendarModal
+    openCalendarModal,
+    openStoryModal,
+    switchStoryTab,
+    selectChapterChoice,
+    triggerNpcSideStory,
+    openEndgameModal,
+    switchEndgameTab,
+    setGameDifficulty,
+    confirmStartNewGamePlus
 });
 
 window.onload = function () {
